@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAPA DE ENFERMAGEM HMAR - Passagem de Plantão</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070b14',
+                            900: '#0b1120',
+                            800: '#0f172a',
+                            700: '#1e293b',
+                            600: '#334155',
+                        },
+                        clinical: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Toast Animation */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-enter {
+            animation: slideUpFade 0.25s ease-out forwards;
+        }
+
+        /* Print Styles - A4 Landscape Clinical Sheet */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 9pt !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #print-container {
+                display: block !important;
+                width: 100% !important;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: auto;
+                font-size: 7.5pt;
+                line-height: 1.25;
+            }
+            .print-table th, .print-table td {
+                border: 1px solid #1e293b !important;
+                padding: 4px 5px !important;
+                vertical-align: top !important;
+                text-align: left !important;
+                color: #000000 !important;
+                word-wrap: break-word;
+            }
+            .print-table th {
+                background-color: #e2e8f0 !important;
+                font-weight: 700 !important;
+                text-transform: uppercase;
+                font-size: 7pt;
+            }
+            .print-header {
+                border-bottom: 2px solid #000000;
+                padding-bottom: 6px;
+                margin-bottom: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+            .print-badge-red {
+                font-weight: 700;
+                color: #991b1b !important;
+                border: 1px solid #991b1b;
+                padding: 0 3px;
+                border-radius: 2px;
+                display: inline-block;
+            }
+            .print-badge-amber {
+                font-weight: 600;
+                color: #92400e !important;
+            }
+            .print-badge-green {
+                font-weight: 600;
+                color: #065f46 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-navy-950 text-slate-200 selection:bg-clinical-500/30">
+
+    <!-- ==================== MAIN APP CONTAINER (HIDDEN ON PRINT) ==================== -->
+    <div id="app-shell" class="no-print flex-1 flex flex-col">
+
+        <!-- TOP HEADER -->
+        <header class="sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+            <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3">
+                <!-- Row 1: Title, Date/Shift & Status -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <!-- Dynamic Clinical Title -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-clinical-600/20 border border-clinical-500/40 flex items-center justify-center text-clinical-400 shrink-0">
+                            <i data-lucide="activity" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 id="header-dynamic-title" class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                                    MAPA DE ENFERMAGEM HMAR
+                                </h1>
+                                <span id="header-date-badge" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-800 text-clinical-400 border border-slate-700">--/--/----</span>
+                                <span id="header-shift-badge" class="px-2 py-0.5 text-xs font-bold rounded bg-clinical-600/20 text-clinical-300 border border-clinical-500/30">MT</span>
+                            </div>
+                            <!-- Sync & Local Backup Status -->
+                            <div class="flex flex-wrap items-center gap-3 mt-0.5 text-[11px] text-slate-400">
+                                <span id="cloud-status" class="inline-flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                    <span>Conectando nuvem...</span>
+                                </span>
+                                <span class="text-slate-600">|</span>
+                                <span id="local-backup-status" class="inline-flex items-center gap-1 text-slate-400">
+                                    <i data-lucide="hard-drive" class="w-3 h-3 text-slate-500"></i>
+                                    <span>Backup local: aguardando</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls: Date, Shift, Primary Actions -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Date Picker -->
+                        <div class="flex items-center bg-navy-800 border border-slate-700 rounded-lg px-2 py-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 mr-1.5"></i>
+                            <input type="date" id="map-date-input" class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none [color-scheme:dark]" title="Data do Plantão">
+                        </div>
+
+                        <!-- Shift Selector (MT / N) -->
+                        <div class="flex items-center bg-navy-800 border border-slate-700 rounded-lg p-0.5">
+                            <button type="button" id="btn-shift-mt" onclick="setShift('MT')" class="px-2.5 py-1 text-xs font-bold rounded-md transition-colors bg-clinical-600 text-white">MT</button>
+                            <button type="button" id="btn-shift-n" onclick="setShift('N')" class="px-2.5 py-1 text-xs font-bold rounded-md transition-colors text-slate-400 hover:text-white">N</button>
+                        </div>
+
+                        <!-- Backup Dropdown / Buttons -->
+                        <div class="relative">
+                            <button type="button" onclick="toggleBackupMenu()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+                                <i data-lucide="database-backup" class="w-4 h-4 text-clinical-400"></i>
+                                <span class="hidden sm:inline">Backup</span>
+                            </button>
+                            <div id="backup-menu" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-navy-800 border border-slate-700 shadow-2xl py-1.5 z-50">
+                                <button type="button" onclick="exportBackupJSON()" class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-700/70 flex items-center gap-2.5">
+                                    <i data-lucide="download" class="w-4 h-4 text-clinical-400"></i>
+                                    Exportar Backup (JSON)
+                                </button>
+                                <button type="button" onclick="triggerImportBackup()" class="w-full px-3.5 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-700/70 flex items-center gap-2.5">
+                                    <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+                                    Restaurar Backup (JSON)
+                                </button>
+                                <div class="border-t border-slate-700 my-1"></div>
+                                <div class="px-3.5 py-1.5 text-[10px] text-slate-400">
+                                    Backup automático contínuo ativo neste dispositivo.
+                                </div>
+                            </div>
+                            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="handleImportJSON(event)">
+                        </div>
+
+                        <!-- Print Button -->
+                        <button type="button" onclick="printCurrentView()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+                            <i data-lucide="printer" class="w-4 h-4 text-slate-300"></i>
+                            <span id="print-btn-label" class="hidden sm:inline">Imprimir Mapa</span>
+                        </button>
+
+                        <!-- Add Patient Button -->
+                        <button type="button" onclick="openPatientModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-clinical-600 hover:bg-clinical-500 text-white shadow-lg shadow-clinical-600/20 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Novo Paciente</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 2: Tabs Navigation -->
+                <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-800/80 gap-2">
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="tab-active" onclick="switchTab('active')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 bg-clinical-600/15 text-clinical-400 border border-clinical-500/30 transition-colors">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Mapa Ativo</span>
+                            <span id="badge-count-active" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-clinical-600 text-white">0</span>
+                        </button>
+                        <button type="button" id="tab-history" onclick="switchTab('history')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 text-slate-400 hover:text-slate-200 hover:bg-navy-800 border border-transparent transition-colors">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                            <span>Histórico de Transferências</span>
+                            <span id="badge-count-history" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-700 text-slate-300">0</span>
+                        </button>
+                    </div>
+
+                    <!-- View Mode Toggle (Cards / Table) -->
+                    <div class="flex items-center bg-navy-800 border border-slate-700 rounded-lg p-0.5">
+                        <button type="button" id="view-btn-table" onclick="setViewMode('table')" class="p-1.5 rounded-md text-slate-400 hover:text-white transition-colors" title="Visualização em Tabela">
+                            <i data-lucide="table-2" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" id="view-btn-cards" onclick="setViewMode('cards')" class="p-1.5 rounded-md text-slate-400 hover:text-white transition-colors" title="Visualização em Cards">
+                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+            <!-- SUMMARY KPI BAR (Only on Active Tab) -->
+            <section id="kpi-bar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                <div class="bg-navy-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total no Setor</p>
+                        <p id="kpi-total" class="text-xl font-bold text-white mt-0.5">0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-clinical-400">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-navy-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Observação</p>
+                        <p id="kpi-obs" class="text-xl font-bold text-sky-400 mt-0.5">0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-navy-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Aguard. Apto</p>
+                        <p id="kpi-apto" class="text-xl font-bold text-indigo-400 mt-0.5">0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                        <i data-lucide="bed" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="bg-navy-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Aguard. UTI</p>
+                        <p id="kpi-uti" class="text-xl font-bold text-rose-400 mt-0.5">0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400">
+                        <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                    </div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-navy-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Pendências</p>
+                        <p id="kpi-pendencias" class="text-xl font-bold text-amber-400 mt-0.5">0</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEARCH & FILTERS BAR -->
+            <section class="bg-navy-900 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row gap-2.5 items-stretch md:items-center">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderCurrentTab()" placeholder="Buscar por nome do paciente ou nº do atendimento..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-navy-800 border border-slate-700 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:border-clinical-500">
+                </div>
+                <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                    <select id="filter-specialty" onchange="renderCurrentTab()" class="flex-1 sm:w-44 px-3 py-2 text-xs sm:text-sm bg-navy-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-clinical-500">
+                        <option value="">Todas Especialidades</option>
+                        <option value="Clínica Médica">Clínica Médica</option>
+                        <option value="Cirurgia">Cirurgia</option>
+                        <option value="Ortopedia">Ortopedia</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                    <select id="filter-profile" onchange="renderCurrentTab()" class="flex-1 sm:w-48 px-3 py-2 text-xs sm:text-sm bg-navy-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-clinical-500">
+                        <option value="">Todos Destinos/Perfis</option>
+                        <option value="Observação">Observação</option>
+                        <option value="Internação Apartamento">Internação Apartamento</option>
+                        <option value="Internação UTI">Internação UTI</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- ACTIVE MAP CONTAINER -->
+            <section id="section-active" class="space-y-3">
+                <div id="active-content"></div>
+            </section>
+
+            <!-- TRANSFER HISTORY CONTAINER -->
+            <section id="section-history" class="hidden space-y-3">
+                <div id="history-content"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== PRINTABLE SHEET (ONLY VISIBLE ON PRINT) ==================== -->
+    <div id="print-container" class="hidden print-only"></div>
+
+    <!-- ==================== MODAL: ADD / EDIT PATIENT ==================== -->
+    <div id="patient-modal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-navy-900 border border-slate-700 w-full max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-navy-800/60 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-clinical-600/20 text-clinical-400 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </div>
+                    <h2 id="patient-modal-title" class="text-base font-bold text-white">Novo Paciente no Mapa</h2>
+                </div>
+                <button type="button" onclick="closePatientModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable Form) -->
+            <form id="patient-form" onsubmit="savePatient(event)" class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="p-id">
+
+                <!-- 1. Identificação -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">1. Identificação do Paciente</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Nome Completo *</label>
+                            <input type="text" id="p-nome" required oninput="this.value = this.value.toUpperCase()" placeholder="NOME DO PACIENTE" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white uppercase focus:outline-none focus:border-clinical-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Atendimento *</label>
+                            <input type="text" id="p-atendimento" required placeholder="Nº Atendimento" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                        <div class="sm:col-span-3 grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">DN</label>
+                                <input type="date" id="p-dn" onchange="calculateAgeFromDN()" class="w-full px-2 py-2.5 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark] focus:outline-none focus:border-clinical-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Idade</label>
+                                <input type="text" id="p-idade" placeholder="Ex: 54a" class="w-full px-2.5 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-4">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Especialidade</label>
+                            <select id="p-especialidade" onchange="toggleOtherSpecialty()" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                                <option value="Clínica Médica">Clínica Médica</option>
+                                <option value="Cirurgia">Cirurgia</option>
+                                <option value="Ortopedia">Ortopedia</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                            <input type="text" id="p-especialidade-outros" placeholder="Especifique a especialidade..." class="hidden mt-2 w-full px-3 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                        <div class="sm:col-span-8">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Queixa Principal / HD</label>
+                            <input type="text" id="p-queixa" placeholder="Ex: Dor abdominal em FID há 24h, dispneia, trauma..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Dispositivos, ATB, Alergias & Comorbidades -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">2. Quadro Clínico, Dispositivos e Alertas</h3>
+
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Dispositivos</label>
+                        <div class="flex flex-wrap gap-1.5 mb-2">
+                            <button type="button" onclick="appendField('p-dispositivo', 'AVP MSD 20G')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ AVP MSD 20G</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'AVP MSE 20G')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ AVP MSE 20G</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'CN 4L/min')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ CN 4L/min</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'SVD')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ SVD</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'SNE')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ SNE</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'CVC')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ CVC</button>
+                            <button type="button" onclick="appendField('p-dispositivo', 'O2 Máscara')" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">+ O2 Máscara</button>
+                        </div>
+                        <input type="text" id="p-dispositivo" placeholder="Ex: AVP MSD 20G, CN 4L/min, SVD..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-medium text-slate-300">ATB (Antibióticos)</label>
+                                <button type="button" onclick="document.getElementById('p-atb').value='Não utiliza'" class="text-[10px] font-semibold text-clinical-400 hover:underline">Não utiliza</button>
+                            </div>
+                            <input type="text" id="p-atb" placeholder="Ex: Ceftriaxona D1..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-xs font-medium text-rose-400 flex items-center gap-1">
+                                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Alergias
+                                </label>
+                                <button type="button" onclick="document.getElementById('p-alergias').value='NEGA'" class="text-[10px] font-semibold text-slate-400 hover:text-white hover:underline">NEGA</button>
+                            </div>
+                            <input type="text" id="p-alergias" placeholder="Ex: Dipirona, Penicilina ou NEGA" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-rose-500/40 rounded-lg text-white focus:outline-none focus:border-rose-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Comorbidades</label>
+                            <input type="text" id="p-comorbidades" placeholder="Ex: HAS, DM2, ICC, Asma..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Exames Pendentes e Realizados -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">3. Exames Pendentes e Realizados</h3>
+
+                    <!-- Quick Add Exam Builder -->
+                    <div class="bg-navy-800/70 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="quickAddExam('LAB')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ LAB</button>
+                            <button type="button" onclick="quickAddExam('ECG')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ ECG</button>
+                            <button type="button" onclick="quickAddExam('GASO')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ GASO</button>
+                            <button type="button" onclick="showExamSubForm('TC')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ TC</button>
+                            <button type="button" onclick="showExamSubForm('USG')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ USG</button>
+                            <button type="button" onclick="showExamSubForm('RM')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ RM</button>
+                            <button type="button" onclick="showExamSubForm('OUTRO')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-clinical-600/30 hover:text-clinical-300 text-slate-200 border border-slate-700 transition-colors">+ Outro Exame</button>
+                        </div>
+
+                        <!-- Subform for TC / USG / RM / Outro -->
+                        <div id="exam-subform" class="hidden pt-2 border-t border-slate-700/80 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                            <div id="exam-tc-region-wrap" class="hidden sm:col-span-4">
+                                <label class="block text-[11px] text-slate-400 mb-1">Região TC</label>
+                                <select id="exam-tc-region" class="w-full px-2.5 py-2 text-xs bg-navy-900 border border-slate-700 rounded-lg text-white">
+                                    <option value="Abdome">Abdome</option>
+                                    <option value="Tórax">Tórax</option>
+                                    <option value="Crânio/Cabeça">Crânio/Cabeça</option>
+                                    <option value="AngioTC">AngioTC</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div id="exam-text-wrap" class="hidden sm:col-span-5">
+                                <label id="exam-text-label" class="block text-[11px] text-slate-400 mb-1">Descrição / Região</label>
+                                <input type="text" id="exam-custom-text" placeholder="Ex: Abdome Total, Doppler MMII..." class="w-full px-2.5 py-2 text-xs bg-navy-900 border border-slate-700 rounded-lg text-white">
+                            </div>
+                            <div id="exam-contrast-wrap" class="hidden sm:col-span-4">
+                                <label class="block text-[11px] text-slate-400 mb-1">Contraste</label>
+                                <select id="exam-contrast" class="w-full px-2.5 py-2 text-xs bg-navy-900 border border-slate-700 rounded-lg text-white">
+                                    <option value="Sem Contraste">Sem Contraste</option>
+                                    <option value="Com Contraste">Com Contraste</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-3 flex gap-1.5">
+                                <button type="button" onclick="confirmAddDetailedExam()" class="flex-1 px-3 py-2 text-xs font-bold rounded-lg bg-clinical-600 hover:bg-clinical-500 text-white">Adicionar</button>
+                                <button type="button" onclick="hideExamSubForm()" class="px-2.5 py-2 text-xs rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300">Cancelar</button>
+                            </div>
+                        </div>
+
+                        <!-- List of added exams -->
+                        <div id="modal-exams-list" class="flex flex-wrap gap-2 pt-1"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Dieta, Perfil/Destino e Leito -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">4. Dieta, Destino e Leito</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+                        <div class="sm:col-span-8">
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Dieta</label>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <button type="button" onclick="appendField('p-dieta', 'Geral')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Geral</button>
+                                <button type="button" onclick="appendField('p-dieta', 'Branda')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Branda</button>
+                                <button type="button" onclick="appendField('p-dieta', 'Hipossódica')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Hipossódica</button>
+                                <button type="button" onclick="appendField('p-dieta', 'Para DM')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Para DM</button>
+                                <button type="button" onclick="appendField('p-dieta', 'Pastosa')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Pastosa</button>
+                                <button type="button" onclick="appendField('p-dieta', 'Líquida')" class="px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Líquida</button>
+                                <button type="button" onclick="document.getElementById('p-dieta').value='Zero / Jejum'" class="px-2 py-1 text-[11px] rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Zero / Jejum</button>
+                            </div>
+                            <input type="text" id="p-dieta" placeholder="Ex: Branda Hipossódica para DM..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                        <div class="sm:col-span-4 sm:pt-6">
+                            <label class="flex items-center gap-2.5 p-3 rounded-lg bg-navy-800 border border-slate-700 cursor-pointer select-none">
+                                <input type="checkbox" id="p-dieta-liberada" class="w-4 h-4 rounded accent-emerald-500">
+                                <span class="text-xs font-semibold text-slate-200">Dieta LIBERADA</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Perfil / Destino</label>
+                            <select id="p-perfil" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                                <option value="Observação">Observação</option>
+                                <option value="Internação Apartamento">Internação Apartamento</option>
+                                <option value="Internação UTI">Internação UTI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Status do Leito</label>
+                            <select id="p-leito-status" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                                <option value="Aguardando">Aguardando</option>
+                                <option value="Liberado">Liberado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-300 mb-1">Número / Local do Leito</label>
+                            <input type="text" id="p-leito-numero" placeholder="Ex: Box 04, Apto 302, UTI 08" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Pendências -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">5. Pendências de Enfermagem</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-navy-800 border border-slate-700 cursor-pointer text-xs font-medium text-slate-200">
+                            <input type="checkbox" id="p-pend-evolucao" class="w-4 h-4 accent-amber-500"> Evolução
+                        </label>
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-navy-800 border border-slate-700 cursor-pointer text-xs font-medium text-slate-200">
+                            <input type="checkbox" id="p-pend-termos" class="w-4 h-4 accent-amber-500"> Termos
+                        </label>
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-navy-800 border border-slate-700 cursor-pointer text-xs font-medium text-slate-200">
+                            <input type="checkbox" id="p-pend-proc" class="w-4 h-4 accent-amber-500"> Procedimento Pendente
+                        </label>
+                    </div>
+                    <input type="text" id="p-pend-texto" placeholder="Descreva procedimentos ou outras pendências..." class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                </div>
+
+                <!-- 6. Linha do Tempo de Internamento -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-clinical-400 border-b border-slate-800 pb-1.5">6. Linha do Tempo de Internamento (Opcional)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Hora Solicitação Internamento</label>
+                            <input type="datetime-local" id="p-t-solicitacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Hora Autorização</label>
+                            <input type="datetime-local" id="p-t-autorizacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Hora Liberação do Leito</label>
+                            <input type="datetime-local" id="p-t-liberacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Hora Transferência</label>
+                            <input type="datetime-local" id="p-t-transferencia" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 border-t border-slate-800 bg-navy-800/60 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closePatientModal()" class="px-4 py-2.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Cancelar</button>
+                <button type="submit" form="patient-form" class="px-5 py-2.5 text-xs font-bold rounded-lg bg-clinical-600 hover:bg-clinical-500 text-white shadow-lg shadow-clinical-600/20 flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Salvar Paciente</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: TRANSFER PATIENT / EDIT HISTORY TIMELINE ==================== -->
+    <div id="transfer-modal" class="no-print hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-navy-900 border border-slate-700 w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-navy-800/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 id="transfer-modal-title" class="text-base font-bold text-white">Transferir Paciente</h2>
+                        <p id="transfer-patient-name" class="text-xs text-slate-400 font-medium"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTransferModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="transfer-form" onsubmit="confirmTransfer(event)" class="p-5 space-y-4">
+                <input type="hidden" id="tr-id">
+                <input type="hidden" id="tr-mode" value="transfer"> <!-- 'transfer' or 'edit-history' -->
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Destino *</label>
+                        <select id="tr-destino" required class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                            <option value="Apartamento">Apartamento</option>
+                            <option value="UTI">UTI</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Leito de Destino *</label>
+                        <input type="text" id="tr-leito" required placeholder="Ex: Apto 302 / UTI 04" class="w-full px-3 py-2.5 text-sm bg-navy-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-clinical-500">
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-slate-800">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-clinical-400">Horários do Fluxo de Internamento</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">1. Hora Solicitação</label>
+                            <input type="datetime-local" id="tr-t-solicitacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">2. Hora Autorização</label>
+                            <input type="datetime-local" id="tr-t-autorizacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">3. Hora Liberação Leito</label>
+                            <input type="datetime-local" id="tr-t-liberacao" class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-slate-700 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-emerald-400 mb-1">4. Hora Transferência *</label>
+                            <input type="datetime-local" id="tr-t-transferencia" required class="w-full px-2.5 py-2 text-xs bg-navy-800 border border-emerald-500/40 rounded-lg text-white [color-scheme:dark]">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
+                    <button type="button" onclick="closeTransferModal()" class="px-4 py-2.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Cancelar</button>
+                    <button type="submit" id="tr-submit-btn" class="px-5 py-2.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Confirmar Transferência</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CUSTOM CONFIRMATION ==================== -->
+    <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-navy-900 border border-slate-700 w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-sm font-bold text-white">Confirmar Ação</h3>
+                    <p id="confirm-message" class="text-xs text-slate-400 mt-1"></p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">Cancelar</button>
+                <button type="button" id="confirm-action-btn" class="px-4 py-2 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION SCRIPT (FIREBASE + LOCAL BACKUP + UI) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // STATE & CONFIGURATION
+        // ==========================================
+        const LOCAL_STORAGE_KEY = 'hmar_mapa_enfermagem_backup_v1';
+
+        let appState = {
+            header: {
+                date: new Date().toISOString().split('T')[0],
+                shift: 'MT'
+            },
+            activePatients: [],
+            historyPatients: [],
+            lastLocalBackup: null
+        };
+
+        let currentTab = 'active';
+        let viewMode = window.innerWidth < 1024 ? 'cards' : 'table';
+        let modalExams = [];
+        let currentExamSubType = null;
+        let pendingConfirmCallback = null;
+
+        // Firebase References
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudConnected = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'hmar-mapa-enfermagem';
+
+        // ==========================================
+        // LOCAL BACKUP ENGINE (CONTINUOUS)
+        // ==========================================
+        function saveLocalBackup() {
+            try {
+                const now = new Date();
+                appState.lastLocalBackup = now.toISOString();
+                const payload = {
+                    version: '1.0',
+                    exportedAt: appState.lastLocalBackup,
+                    header: appState.header,
+                    activePatients: appState.activePatients,
+                    historyPatients: appState.historyPatients
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+                updateBackupStatusUI(now);
+            } catch (err) {
+                console.error('Erro ao salvar backup local:', err);
+            }
+        }
+
+        function loadLocalBackup() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed.header) appState.header = parsed.header;
+                if (Array.isArray(parsed.activePatients)) appState.activePatients = parsed.activePatients;
+                if (Array.isArray(parsed.historyPatients)) appState.historyPatients = parsed.historyPatients;
+                if (parsed.exportedAt) {
+                    appState.lastLocalBackup = parsed.exportedAt;
+                    updateBackupStatusUI(new Date(parsed.exportedAt));
+                }
+                return true;
+            } catch (err) {
+                console.error('Erro ao ler backup local:', err);
+                return false;
+            }
+        }
+
+        function updateBackupStatusUI(dateObj) {
+            const el = document.getElementById('local-backup-status');
+            if (!el || !dateObj) return;
+            const timeStr = dateObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            el.innerHTML = `<i data-lucide="hard-drive" class="w-3 h-3 text-emerald-400"></i><span>Backup local: ${timeStr}</span>`;
+            lucide.createIcons();
+        }
+
+        function updateCloudStatusUI(status, text) {
+            const el = document.getElementById('cloud-status');
+            if (!el) return;
+            let dotClass = 'bg-amber-500';
+            if (status === 'online') dotClass = 'bg-emerald-500';
+            if (status === 'offline') dotClass = 'bg-slate-500';
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass}"></span><span>${text}</span>`;
+        }
+
+        // ==========================================
+        // FIREBASE INITIALIZATION & SYNC
+        // ==========================================
+        async function initCloudSync() {
+            if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                updateCloudStatusUI('offline', 'Modo Local (Offline)');
+                return;
+            }
+
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Auth before any Firestore query
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        isCloudConnected = true;
+                        updateCloudStatusUI('online', 'Nuvem Sincronizada');
+                        attachRealtimeListeners();
+                    } else {
+                        isCloudConnected = false;
+                        updateCloudStatusUI('offline', 'Offline (Backup Local)');
+                    }
+                });
+            } catch (err) {
+                console.error('Erro na inicialização da nuvem:', err);
+                updateCloudStatusUI('offline', 'Offline (Backup Local)');
+            }
+        }
+
+        function attachRealtimeListeners() {
+            if (!currentUser || !db) return;
+
+            // 1. Header Config Listener
+            const headerRef = doc(db, 'artifacts', appId, 'public', 'data', 'config_mapa', 'header');
+            onSnapshot(headerRef, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.date) appState.header.date = data.date;
+                    if (data.shift) appState.header.shift = data.shift;
+                    syncHeaderUI();
+                    saveLocalBackup();
+                }
+            }, (err) => console.error('Erro listener header:', err));
+
+            // 2. Active Patients Listener (RULE 1 & RULE 2: simple collection query)
+            const activeCol = collection(db, 'artifacts', appId, 'public', 'data', 'pacientes_ativos');
+            onSnapshot(activeCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                // Sort in JS memory by createdAt desc
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                appState.activePatients = list;
+                saveLocalBackup();
+                renderCurrentTab();
+            }, (err) => console.error('Erro listener pacientes ativos:', err));
+
+            // 3. History Patients Listener
+            const historyCol = collection(db, 'artifacts', appId, 'public', 'data', 'historico_transferencias');
+            onSnapshot(historyCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.transferredAt || 0) - (a.transferredAt || 0));
+                appState.historyPatients = list;
+                saveLocalBackup();
+                renderCurrentTab();
+            }, (err) => console.error('Erro listener histórico:', err));
+        }
+
+        // Cloud Write Helpers
+        async function cloudSaveHeader() {
+            saveLocalBackup();
+            if (!currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'config_mapa', 'header');
+                await setDoc(ref, appState.header, { merge: true });
+            } catch (err) {
+                console.error('Erro ao sincronizar cabeçalho:', err);
+            }
+        }
+
+        async function cloudSaveActivePatient(patient) {
+            const idx = appState.activePatients.findIndex(p => p.id === patient.id);
+            if (idx >= 0) appState.activePatients[idx] = patient;
+            else appState.activePatients.unshift(patient);
+            saveLocalBackup();
+            renderCurrentTab();
+
+            if (!currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'pacientes_ativos', patient.id);
+                await setDoc(ref, patient);
+            } catch (err) {
+                console.error('Erro ao salvar paciente na nuvem:', err);
+            }
+        }
+
+        async function cloudDeleteActivePatient(id) {
+            appState.activePatients = appState.activePatients.filter(p => p.id !== id);
+            saveLocalBackup();
+            renderCurrentTab();
+
+            if (!currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'pacientes_ativos', id);
+                await deleteDoc(ref);
+            } catch (err) {
+                console.error('Erro ao excluir paciente na nuvem:', err);
+            }
+        }
+
+        async function cloudSaveHistoryPatient(patient) {
+            const idx = appState.historyPatients.findIndex(p => p.id === patient.id);
+            if (idx >= 0) appState.historyPatients[idx] = patient;
+            else appState.historyPatients.unshift(patient);
+            saveLocalBackup();
+            renderCurrentTab();
+
+            if (!currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'historico_transferencias', patient.id);
+                await setDoc(ref, patient);
+            } catch (err) {
+                console.error('Erro ao salvar histórico na nuvem:', err);
+            }
+        }
+
+        async function cloudDeleteHistoryPatient(id) {
+            appState.historyPatients = appState.historyPatients.filter(p => p.id !== id);
+            saveLocalBackup();
+            renderCurrentTab();
+
+            if (!currentUser || !db) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'historico_transferencias', id);
+                await deleteDoc(ref);
+            } catch (err) {
+                console.error('Erro ao excluir histórico na nuvem:', err);
+            }
+        }
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '--/--/----';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatDateTimeBR(dtStr) {
+            if (!dtStr) return '—';
+            try {
+                const d = new Date(dtStr);
+                if (isNaN(d.getTime())) return dtStr;
+                return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return dtStr;
+            }
+        }
+
+        function getNowDateTimeLocal() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            const local = new Date(now.getTime() - offset * 60000);
+            return local.toISOString().slice(0, 16);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-navy-800 border-clinical-500/50 text-slate-100',
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+                warning: 'bg-amber-950/95 border-amber-500/50 text-amber-100',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+            };
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2.5 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        // ==========================================
+        // HEADER, TABS & VIEW CONTROLS
+        // ==========================================
+        function syncHeaderUI() {
+            document.getElementById('map-date-input').value = appState.header.date;
+            document.getElementById('header-date-badge').textContent = formatDateBR(appState.header.date);
+            document.getElementById('header-shift-badge').textContent = appState.header.shift;
+
+            const btnMT = document.getElementById('btn-shift-mt');
+            const btnN = document.getElementById('btn-shift-n');
+            if (appState.header.shift === 'MT') {
+                btnMT.className = 'px-2.5 py-1 text-xs font-bold rounded-md transition-colors bg-clinical-600 text-white';
+                btnN.className = 'px-2.5 py-1 text-xs font-bold rounded-md transition-colors text-slate-400 hover:text-white';
+            } else {
+                btnN.className = 'px-2.5 py-1 text-xs font-bold rounded-md transition-colors bg-clinical-600 text-white';
+                btnMT.className = 'px-2.5 py-1 text-xs font-bold rounded-md transition-colors text-slate-400 hover:text-white';
+            }
+        }
+
+        window.setShift = function(shift) {
+            appState.header.shift = shift;
+            syncHeaderUI();
+            cloudSaveHeader();
+        };
+
+        document.getElementById('map-date-input').addEventListener('change', (e) => {
+            appState.header.date = e.target.value;
+            syncHeaderUI();
+            cloudSaveHeader();
+        });
+
+        window.switchTab = function(tab) {
+            currentTab = tab;
+            const tabActive = document.getElementById('tab-active');
+            const tabHistory = document.getElementById('tab-history');
+            const secActive = document.getElementById('section-active');
+            const secHistory = document.getElementById('section-history');
+            const kpiBar = document.getElementById('kpi-bar');
+            const printLabel = document.getElementById('print-btn-label');
+
+            if (tab === 'active') {
+                tabActive.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 bg-clinical-600/15 text-clinical-400 border border-clinical-500/30 transition-colors';
+                tabHistory.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 text-slate-400 hover:text-slate-200 hover:bg-navy-800 border border-transparent transition-colors';
+                secActive.classList.remove('hidden');
+                secHistory.classList.add('hidden');
+                kpiBar.classList.remove('hidden');
+                printLabel.textContent = 'Imprimir Mapa';
+            } else {
+                tabHistory.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 bg-clinical-600/15 text-clinical-400 border border-clinical-500/30 transition-colors';
+                tabActive.className = 'px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-2 text-slate-400 hover:text-slate-200 hover:bg-navy-800 border border-transparent transition-colors';
+                secHistory.classList.remove('hidden');
+                secActive.classList.add('hidden');
+                kpiBar.classList.add('hidden');
+                printLabel.textContent = 'Imprimir Histórico';
+            }
+            renderCurrentTab();
+        };
+
+        window.setViewMode = function(mode) {
+            viewMode = mode;
+            const btnTable = document.getElementById('view-btn-table');
+            const btnCards = document.getElementById('view-btn-cards');
+            if (mode === 'table') {
+                btnTable.className = 'p-1.5 rounded-md bg-clinical-600 text-white transition-colors';
+                btnCards.className = 'p-1.5 rounded-md text-slate-400 hover:text-white transition-colors';
+            } else {
+                btnCards.className = 'p-1.5 rounded-md bg-clinical-600 text-white transition-colors';
+                btnTable.className = 'p-1.5 rounded-md text-slate-400 hover:text-white transition-colors';
+            }
+            renderCurrentTab();
+        };
+
+        // ==========================================
+        // RENDERING: KPIs, ACTIVE MAP & HISTORY
+        // ==========================================
+        function updateKPIs() {
+            const list = appState.activePatients;
+            document.getElementById('badge-count-active').textContent = list.length;
+            document.getElementById('badge-count-history').textContent = appState.historyPatients.length;
+
+            document.getElementById('kpi-total').textContent = list.length;
+            document.getElementById('kpi-obs').textContent = list.filter(p => p.perfil === 'Observação').length;
+            document.getElementById('kpi-apto').textContent = list.filter(p => p.perfil === 'Internação Apartamento').length;
+            document.getElementById('kpi-uti').textContent = list.filter(p => p.perfil === 'Internação UTI').length;
+
+            const pendCount = list.filter(p =>
+                p.pendencias?.evolucao || p.pendencias?.termos || p.pendencias?.procedimento || (p.pendencias?.texto && p.pendencias.texto.trim() !== '') ||
+                (Array.isArray(p.exames) && p.exames.some(e => e.status === 'Pendente'))
+            ).length;
+            document.getElementById('kpi-pendencias').textContent = pendCount;
+        }
+
+        function getFilteredList(sourceList) {
+            const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+            const spec = document.getElementById('filter-specialty').value;
+            const prof = document.getElementById('filter-profile').value;
+
+            return sourceList.filter(p => {
+                const matchSearch = !q ||
+                    (p.nome && p.nome.toLowerCase().includes(q)) ||
+                    (p.atendimento && p.atendimento.toLowerCase().includes(q));
+                const matchSpec = !spec || p.especialidade === spec;
+                const matchProf = !prof || p.perfil === prof;
+                return matchSearch && matchSpec && matchProf;
+            });
+        }
+
+        window.renderCurrentTab = function() {
+            updateKPIs();
+            if (currentTab === 'active') {
+                renderActiveMap();
+            } else {
+                renderHistoryTab();
+            }
+            lucide.createIcons();
+        };
+
+        function formatPendenciasList(pend) {
+            if (!pend) return [];
+            const items = [];
+            if (pend.evolucao) items.push('Evolução');
+            if (pend.termos) items.push('Termos');
+            if (pend.procedimento) items.push('Procedimento');
+            if (pend.texto && pend.texto.trim()) items.push(pend.texto.trim());
+            return items;
+        }
+
+        function renderExamBadge(exam, patientId, examIdx) {
+            const isDone = exam.status === 'Realizado';
+            const cls = isDone
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                : 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25';
+            const icon = isDone ? 'check' : 'clock';
+            return `<button type="button" onclick="togglePatientExamStatus('${patientId}', ${examIdx})" title="Clique para alternar Pendente/Realizado" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${cls}">
+                <i data-lucide="${icon}" class="w-3 h-3 shrink-0"></i>
+                <span>${escapeHTML(exam.label)}</span>
+            </button>`;
+        }
+
+        window.togglePatientExamStatus = function(patientId, examIdx) {
+            const p = appState.activePatients.find(item => item.id === patientId);
+            if (!p || !p.exames || !p.exames[examIdx]) return;
+            p.exames[examIdx].status = p.exames[examIdx].status === 'Realizado' ? 'Pendente' : 'Realizado';
+            cloudSaveActivePatient(p);
+        };
+
+        function renderActiveMap() {
+            const container = document.getElementById('active-content');
+            const list = getFilteredList(appState.activePatients);
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-navy-900 border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="clipboard-x" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-200">Nenhum paciente no mapa ativo</h3>
+                        <p class="text-xs text-slate-400 max-w-sm mx-auto">Adicione um novo paciente para iniciar a passagem de plantão ou ajuste os filtros de busca.</p>
+                        <button type="button" onclick="openPatientModal()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-clinical-600 hover:bg-clinical-500 text-white">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Novo Paciente
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            if (viewMode === 'table') {
+                let rows = list.map(p => {
+                    const specDisplay = p.especialidade === 'Outros' && p.especialidadeOutros ? p.especialidadeOutros : p.especialidade;
+                    const hasAllergy = p.alergias && p.alergias.trim() !== '' && p.alergias.trim().toUpperCase() !== 'NEGA';
+                    const examsHTML = (p.exames && p.exames.length > 0)
+                        ? `<div class="flex flex-wrap gap-1">${p.exames.map((ex, i) => renderExamBadge(ex, p.id, i)).join('')}</div>`
+                        : '<span class="text-slate-500 text-[11px]">—</span>';
+                    const pendList = formatPendenciasList(p.pendencias);
+                    const pendHTML = pendList.length > 0
+                        ? `<div class="flex flex-wrap gap-1">${pendList.map(item => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-medium">${escapeHTML(item)}</span>`).join('')}</div>`
+                        : '<span class="text-slate-500 text-[11px]">Sem pendências</span>';
+
+                    const profileColor = p.perfil === 'Internação UTI' ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                        : p.perfil === 'Internação Apartamento' ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30'
+                        : 'text-sky-400 bg-sky-500/10 border-sky-500/30';
+
+                    return `
+                        <tr class="border-b border-slate-800/80 hover:bg-navy-800/50 transition-colors align-top">
+                            <td class="p-3 min-w-[190px]">
+                                <div class="font-bold text-white text-xs">${escapeHTML(p.nome)}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Atend: <span class="text-slate-200 font-medium">${escapeHTML(p.atendimento)}</span></div>
+                                <div class="text-[11px] text-slate-400">DN: ${formatDateBR(p.dn)} ${p.idade ? `(${escapeHTML(p.idade)})` : ''}</div>
+                                <span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-clinical-300 border border-slate-700">${escapeHTML(specDisplay)}</span>
+                            </td>
+                            <td class="p-3 min-w-[160px] text-xs text-slate-300">
+                                <div class="font-medium text-slate-200">${escapeHTML(p.queixa) || '—'}</div>
+                                <div class="mt-1.5 text-[11px] text-slate-400"><strong class="text-slate-300">Disp:</strong> ${escapeHTML(p.dispositivo) || '—'}</div>
+                                <div class="mt-0.5 text-[11px] text-slate-400"><strong class="text-slate-300">ATB:</strong> ${escapeHTML(p.atb) || '—'}</div>
+                            </td>
+                            <td class="p-3 min-w-[150px] text-xs">
+                                ${hasAllergy
+                                    ? `<div class="px-2 py-1 rounded bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold text-[11px] mb-1.5">ALERGIA: ${escapeHTML(p.alergias)}</div>`
+                                    : `<div class="text-[11px] text-slate-400 mb-1">Alergias: <span class="text-slate-300">${escapeHTML(p.alergias || 'NEGA')}</span></div>`}
+                                <div class="text-[11px] text-slate-400"><strong class="text-slate-300">Comorb:</strong> ${escapeHTML(p.comorbidades) || '—'}</div>
+                            </td>
+                            <td class="p-3 min-w-[180px]">${examsHTML}</td>
+                            <td class="p-3 min-w-[140px] text-xs">
+                                <div class="text-slate-200 font-medium">${escapeHTML(p.dieta) || '—'}</div>
+                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${p.dietaLiberada ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">
+                                    ${p.dietaLiberada ? 'LIBERADA' : 'NÃO LIBERADA'}
+                                </span>
+                            </td>
+                            <td class="p-3 min-w-[150px] text-xs">
+                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${profileColor}">${escapeHTML(p.perfil)}</span>
+                                <div class="mt-1.5 text-[11px] text-slate-300">
+                                    <span class="font-semibold ${p.leitoStatus === 'Liberado' ? 'text-emerald-400' : 'text-amber-400'}">${escapeHTML(p.leitoStatus)}</span>
+                                    ${p.leitoNumero ? `• <span class="text-white font-bold">${escapeHTML(p.leitoNumero)}</span>` : ''}
+                                </div>
+                            </td>
+                            <td class="p-3 min-w-[150px]">${pendHTML}</td>
+                            <td class="p-3 text-right whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" onclick="openTransferModal('${p.id}')" title="Transferir para UTI/Apartamento" class="p-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 transition-colors">
+                                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="openPatientModal('${p.id}')" title="Editar" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-clinical-400 border border-slate-700 transition-colors">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="requestDeleteActive('${p.id}')" title="Excluir" class="p-2 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="bg-navy-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-navy-800/90 border-b border-slate-700 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                        <th class="p-3">Paciente / Especialidade</th>
+                                        <th class="p-3">Queixa / Disp. / ATB</th>
+                                        <th class="p-3">Alergias / Comorb.</th>
+                                        <th class="p-3">Exames (Clique p/ Status)</th>
+                                        <th class="p-3">Dieta</th>
+                                        <th class="p-3">Destino / Leito</th>
+                                        <th class="p-3">Pendências</th>
+                                        <th class="p-3 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            } else {
+                // Mobile-First Cards View
+                let cards = list.map(p => {
+                    const specDisplay = p.especialidade === 'Outros' && p.especialidadeOutros ? p.especialidadeOutros : p.especialidade;
+                    const hasAllergy = p.alergias && p.alergias.trim() !== '' && p.alergias.trim().toUpperCase() !== 'NEGA';
+                    const examsHTML = (p.exames && p.exames.length > 0)
+                        ? `<div class="flex flex-wrap gap-1.5 mt-1">${p.exames.map((ex, i) => renderExamBadge(ex, p.id, i)).join('')}</div>`
+                        : '<span class="text-slate-500 text-xs">Nenhum exame registrado</span>';
+                    const pendList = formatPendenciasList(p.pendencias);
+                    const profileColor = p.perfil === 'Internação UTI' ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
+                        : p.perfil === 'Internação Apartamento' ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30'
+                        : 'text-sky-400 bg-sky-500/10 border-sky-500/30';
+
+                    return `
+                        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                            <!-- Card Top -->
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${profileColor}">${escapeHTML(p.perfil)}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-clinical-300 border border-slate-700">${escapeHTML(specDisplay)}</span>
+                                        ${p.leitoNumero ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold ${p.leitoStatus === 'Liberado' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${escapeHTML(p.leitoStatus)}: ${escapeHTML(p.leitoNumero)}</span>` : ''}
+                                    </div>
+                                    <h3 class="text-sm font-extrabold text-white mt-1.5">${escapeHTML(p.nome)}</h3>
+                                    <p class="text-xs text-slate-400">Atend: <strong class="text-slate-200">${escapeHTML(p.atendimento)}</strong> • DN: ${formatDateBR(p.dn)} ${p.idade ? `(${escapeHTML(p.idade)})` : ''}</p>
+                                </div>
+                            </div>
+
+                            ${hasAllergy ? `<div class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i> ALERGIA: ${escapeHTML(p.alergias)}</div>` : ''}
+
+                            <!-- Clinical Grid -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-navy-800/50 rounded-xl p-3 border border-slate-800/80">
+                                <div><span class="text-slate-400 font-medium">Queixa:</span> <span class="text-slate-200">${escapeHTML(p.queixa) || '—'}</span></div>
+                                <div><span class="text-slate-400 font-medium">Dispositivo:</span> <span class="text-slate-200">${escapeHTML(p.dispositivo) || '—'}</span></div>
+                                <div><span class="text-slate-400 font-medium">ATB:</span> <span class="text-slate-200">${escapeHTML(p.atb) || '—'}</span></div>
+                                <div><span class="text-slate-400 font-medium">Comorbidades:</span> <span class="text-slate-200">${escapeHTML(p.comorbidades) || '—'}</span></div>
+                                <div class="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
+                                    <span class="text-slate-400 font-medium">Dieta:</span>
+                                    <span class="text-slate-200 font-medium">${escapeHTML(p.dieta) || '—'}</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${p.dietaLiberada ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">${p.dietaLiberada ? 'LIBERADA' : 'NÃO LIBERADA'}</span>
+                                </div>
+                            </div>
+
+                            <!-- Exams -->
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Exames (toque para alternar status)</p>
+                                ${examsHTML}
+                            </div>
+
+                            <!-- Pendencies -->
+                            ${pendList.length > 0 ? `
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                    <span class="text-[11px] font-semibold text-amber-400">Pendências:</span>
+                                    ${pendList.map(item => `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-medium">${escapeHTML(item)}</span>`).join('')}
+                                </div>` : ''}
+
+                            <!-- Card Actions -->
+                            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                                <button type="button" onclick="openTransferModal('${p.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="arrow-right-left" class="w-4 h-4"></i> Transferir
+                                </button>
+                                <button type="button" onclick="openPatientModal('${p.id}')" class="py-2.5 px-3.5 rounded-xl bg-navy-800 hover:bg-slate-700 text-clinical-400 border border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i> Editar
+                                </button>
+                                <button type="button" onclick="requestDeleteActive('${p.id}')" class="p-2.5 rounded-xl bg-navy-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${cards}</div>`;
+            }
+        }
+
+        function renderHistoryTab() {
+            const container = document.getElementById('history-content');
+            const list = getFilteredList(appState.historyPatients);
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-navy-900 border border-slate-800 rounded-2xl p-10 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="history" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-200">Nenhuma transferência registrada</h3>
+                        <p class="text-xs text-slate-400">Quando um paciente for transferido para UTI ou Apartamento, ele aparecerá aqui com toda a linha do tempo.</p>
+                    </div>`;
+                return;
+            }
+
+            let items = list.map(p => {
+                const t = p.timeline || {};
+                const destBadge = p.transferDestino === 'UTI'
+                    ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+
+                return `
+                    <div class="bg-navy-900 border border-slate-800 rounded-xl p-4 space-y-3 shadow-lg">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${destBadge}">Transferido p/ ${escapeHTML(p.transferDestino || 'Internação')}</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Leito: ${escapeHTML(p.transferLeito || p.leitoNumero || '—')}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-white mt-1.5">${escapeHTML(p.nome)}</h3>
+                                <p class="text-xs text-slate-400">Atend: <strong class="text-slate-200">${escapeHTML(p.atendimento)}</strong> • ${escapeHTML(p.especialidade)} • Queixa: ${escapeHTML(p.queixa || '—')}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openEditHistoryModal('${p.id}')" class="px-3 py-2 rounded-lg bg-navy-800 hover:bg-slate-700 text-clinical-400 border border-slate-700 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> Horários
+                                </button>
+                                <button type="button" onclick="restoreToActiveMap('${p.id}')" title="Restaurar para o Mapa Ativo" class="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar
+                                </button>
+                                <button type="button" onclick="requestDeleteHistory('${p.id}')" class="p-2 rounded-lg bg-navy-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4-Step Timeline -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-800">
+                            <div class="bg-navy-800/60 rounded-lg p-2.5 border border-slate-800">
+                                <p class="text-[10px] font-semibold uppercase text-slate-400">1. Solicitação</p>
+                                <p class="text-xs font-bold text-slate-200 mt-0.5">${formatDateTimeBR(t.solicitacao)}</p>
+                            </div>
+                            <div class="bg-navy-800/60 rounded-lg p-2.5 border border-slate-800">
+                                <p class="text-[10px] font-semibold uppercase text-slate-400">2. Autorização</p>
+                                <p class="text-xs font-bold text-slate-200 mt-0.5">${formatDateTimeBR(t.autorizacao)}</p>
+                            </div>
+                            <div class="bg-navy-800/60 rounded-lg p-2.5 border border-slate-800">
+                                <p class="text-[10px] font-semibold uppercase text-slate-400">3. Liberação Leito</p>
+                                <p class="text-xs font-bold text-slate-200 mt-0.5">${formatDateTimeBR(t.liberacao)}</p>
+                            </div>
+                            <div class="bg-emerald-950/40 rounded-lg p-2.5 border border-emerald-500/30">
+                                <p class="text-[10px] font-semibold uppercase text-emerald-400">4. Transferência</p>
+                                <p class="text-xs font-bold text-emerald-300 mt-0.5">${formatDateTimeBR(t.transferencia)}</p>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            container.innerHTML = `<div class="space-y-3">${items}</div>`;
+        }
+
+        // ==========================================
+        // PATIENT MODAL & EXAM BUILDER
+        // ==========================================
+        window.openPatientModal = function(id = null) {
+            const modal = document.getElementById('patient-modal');
+            const form = document.getElementById('patient-form');
+            form.reset();
+            hideExamSubForm();
+            modalExams = [];
+
+            if (id) {
+                const p = appState.activePatients.find(item => item.id === id);
+                if (!p) return;
+                document.getElementById('patient-modal-title').textContent = 'Editar Paciente';
+                document.getElementById('p-id').value = p.id;
+                document.getElementById('p-nome').value = p.nome || '';
+                document.getElementById('p-atendimento').value = p.atendimento || '';
+                document.getElementById('p-dn').value = p.dn || '';
+                document.getElementById('p-idade').value = p.idade || '';
+                document.getElementById('p-especialidade').value = p.especialidade || 'Clínica Médica';
+                document.getElementById('p-especialidade-outros').value = p.especialidadeOutros || '';
+                toggleOtherSpecialty();
+                document.getElementById('p-queixa').value = p.queixa || '';
+                document.getElementById('p-dispositivo').value = p.dispositivo || '';
+                document.getElementById('p-atb').value = p.atb || '';
+                document.getElementById('p-alergias').value = p.alergias || '';
+                document.getElementById('p-comorbidades').value = p.comorbidades || '';
+                modalExams = Array.isArray(p.exames) ? JSON.parse(JSON.stringify(p.exames)) : [];
+                document.getElementById('p-dieta').value = p.dieta || '';
+                document.getElementById('p-dieta-liberada').checked = !!p.dietaLiberada;
+                document.getElementById('p-perfil').value = p.perfil || 'Observação';
+                document.getElementById('p-leito-status').value = p.leitoStatus || 'Aguardando';
+                document.getElementById('p-leito-numero').value = p.leitoNumero || '';
+                document.getElementById('p-pend-evolucao').checked = !!p.pendencias?.evolucao;
+                document.getElementById('p-pend-termos').checked = !!p.pendencias?.termos;
+                document.getElementById('p-pend-proc').checked = !!p.pendencias?.procedimento;
+                document.getElementById('p-pend-texto').value = p.pendencias?.texto || '';
+                document.getElementById('p-t-solicitacao').value = p.timeline?.solicitacao || '';
+                document.getElementById('p-t-autorizacao').value = p.timeline?.autorizacao || '';
+                document.getElementById('p-t-liberacao').value = p.timeline?.liberacao || '';
+                document.getElementById('p-t-transferencia').value = p.timeline?.transferencia || '';
+            } else {
+                document.getElementById('patient-modal-title').textContent = 'Novo Paciente no Mapa';
+                document.getElementById('p-id').value = '';
+                toggleOtherSpecialty();
+            }
+
+            renderModalExams();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePatientModal = function() {
+            document.getElementById('patient-modal').classList.add('hidden');
+        };
+
+        window.calculateAgeFromDN = function() {
+            const dn = document.getElementById('p-dn').value;
+            if (!dn) return;
+            const birth = new Date(dn + 'T00:00:00');
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            if (age >= 0 && age < 130) {
+                document.getElementById('p-idade').value = `${age}a`;
+            }
+        };
+
+        window.toggleOtherSpecialty = function() {
+            const val = document.getElementById('p-especialidade').value;
+            const inp = document.getElementById('p-especialidade-outros');
+            if (val === 'Outros') inp.classList.remove('hidden');
+            else inp.classList.add('hidden');
+        };
+
+        window.appendField = function(fieldId, text) {
+            const el = document.getElementById(fieldId);
+            const curr = el.value.trim();
+            if (!curr) el.value = text;
+            else if (!curr.includes(text)) el.value = `${curr}, ${text}`;
+        };
+
+        window.quickAddExam = function(label) {
+            modalExams.push({ label, status: 'Pendente' });
+            renderModalExams();
+        };
+
+        window.showExamSubForm = function(type) {
+            currentExamSubType = type;
+            const sub = document.getElementById('exam-subform');
+            const tcWrap = document.getElementById('exam-tc-region-wrap');
+            const textWrap = document.getElementById('exam-text-wrap');
+            const contrastWrap = document.getElementById('exam-contrast-wrap');
+            const textLabel = document.getElementById('exam-text-label');
+            const textInput = document.getElementById('exam-custom-text');
+
+            sub.classList.remove('hidden');
+            tcWrap.classList.add('hidden');
+            textWrap.classList.add('hidden');
+            contrastWrap.classList.add('hidden');
+            textInput.value = '';
+
+            if (type === 'TC') {
+                tcWrap.classList.remove('hidden');
+                contrastWrap.classList.remove('hidden');
+            } else if (type === 'USG') {
+                textWrap.classList.remove('hidden');
+                textLabel.textContent = 'USG de quê? (Ex: Abdome Total, Doppler MMII)';
+                textInput.placeholder = 'Informe a região do USG...';
+            } else if (type === 'RM') {
+                textWrap.classList.remove('hidden');
+                contrastWrap.classList.remove('hidden');
+                textLabel.textContent = 'Região da RM (Ex: Crânio, Coluna)';
+                textInput.placeholder = 'Informe a região da RM...';
+            } else {
+                textWrap.classList.remove('hidden');
+                textLabel.textContent = 'Nome do Exame';
+                textInput.placeholder = 'Ex: RX Tórax, EcoTT, Endoscopia...';
+            }
+        };
+
+        window.hideExamSubForm = function() {
+            document.getElementById('exam-subform').classList.add('hidden');
+            currentExamSubType = null;
+        };
+
+        window.confirmAddDetailedExam = function() {
+            let label = '';
+            const contrast = document.getElementById('exam-contrast').value;
+            const customText = document.getElementById('exam-custom-text').value.trim();
+
+            if (currentExamSubType === 'TC') {
+                const region = document.getElementById('exam-tc-region').value;
+                label = `TC ${region} (${contrast})`;
+            } else if (currentExamSubType === 'USG') {
+                label = customText ? `USG ${customText}` : 'USG (Especificar)';
+            } else if (currentExamSubType === 'RM') {
+                label = `RM ${customText || 'Geral'} (${contrast})`;
+            } else {
+                if (!customText) return;
+                label = customText;
+            }
+
+            modalExams.push({ label, status: 'Pendente' });
+            hideExamSubForm();
+            renderModalExams();
+        };
+
+        function renderModalExams() {
+            const listEl = document.getElementById('modal-exams-list');
+            if (modalExams.length === 0) {
+                listEl.innerHTML = '<span class="text-xs text-slate-500">Nenhum exame adicionado ainda.</span>';
+                return;
+            }
+            listEl.innerHTML = modalExams.map((ex, idx) => {
+                const isDone = ex.status === 'Realizado';
+                const cls = isDone ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                return `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-medium ${cls}">
+                        <button type="button" onclick="toggleModalExam(${idx})" class="flex items-center gap-1">
+                            <i data-lucide="${isDone ? 'check-circle-2' : 'clock'}" class="w-3.5 h-3.5"></i>
+                            <span>${escapeHTML(ex.label)}</span>
+                            <span class="text-[10px] opacity-75">(${ex.status})</span>
+                        </button>
+                        <button type="button" onclick="removeModalExam(${idx})" class="ml-1 hover:text-rose-400">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        window.toggleModalExam = function(idx) {
+            modalExams[idx].status = modalExams[idx].status === 'Realizado' ? 'Pendente' : 'Realizado';
+            renderModalExams();
+        };
+
+        window.removeModalExam = function(idx) {
+            modalExams.splice(idx, 1);
+            renderModalExams();
+        };
+
+        window.savePatient = function(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('p-id').value;
+            const existing = existingId ? appState.activePatients.find(p => p.id === existingId) : null;
+
+            const patient = {
+                id: existingId || ('pac_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                createdAt: existing ? existing.createdAt : Date.now(),
+                updatedAt: Date.now(),
+                nome: document.getElementById('p-nome').value.trim().toUpperCase(),
+                atendimento: document.getElementById('p-atendimento').value.trim(),
+                dn: document.getElementById('p-dn').value,
+                idade: document.getElementById('p-idade').value.trim(),
+                especialidade: document.getElementById('p-especialidade').value,
+                especialidadeOutros: document.getElementById('p-especialidade-outros').value.trim(),
+                queixa: document.getElementById('p-queixa').value.trim(),
+                dispositivo: document.getElementById('p-dispositivo').value.trim(),
+                atb: document.getElementById('p-atb').value.trim(),
+                alergias: document.getElementById('p-alergias').value.trim(),
+                comorbidades: document.getElementById('p-comorbidades').value.trim(),
+                exames: modalExams,
+                dieta: document.getElementById('p-dieta').value.trim(),
+                dietaLiberada: document.getElementById('p-dieta-liberada').checked,
+                perfil: document.getElementById('p-perfil').value,
+                leitoStatus: document.getElementById('p-leito-status').value,
+                leitoNumero: document.getElementById('p-leito-numero').value.trim(),
+                pendencias: {
+                    evolucao: document.getElementById('p-pend-evolucao').checked,
+                    termos: document.getElementById('p-pend-termos').checked,
+                    procedimento: document.getElementById('p-pend-proc').checked,
+                    texto: document.getElementById('p-pend-texto').value.trim()
+                },
+                timeline: {
+                    solicitacao: document.getElementById('p-t-solicitacao').value,
+                    autorizacao: document.getElementById('p-t-autorizacao').value,
+                    liberacao: document.getElementById('p-t-liberacao').value,
+                    transferencia: document.getElementById('p-t-transferencia').value
+                }
+            };
+
+            cloudSaveActivePatient(patient);
+            closePatientModal();
+            showToast(existingId ? 'Paciente atualizado com sucesso.' : 'Paciente adicionado ao mapa.', 'success');
+        };
+
+        // ==========================================
+        // TRANSFER FLOW & HISTORY MANAGEMENT
+        // ==========================================
+        window.openTransferModal = function(id) {
+            const p = appState.activePatients.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('transfer-modal-title').textContent = 'Transferir Paciente';
+            document.getElementById('tr-submit-btn').innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Confirmar Transferência</span>';
+            document.getElementById('tr-mode').value = 'transfer';
+            document.getElementById('tr-id').value = p.id;
+            document.getElementById('transfer-patient-name').textContent = `${p.nome} • Atend: ${p.atendimento}`;
+            document.getElementById('tr-destino').value = p.perfil === 'Internação UTI' ? 'UTI' : 'Apartamento';
+            document.getElementById('tr-leito').value = p.leitoNumero || '';
+
+            const t = p.timeline || {};
+            document.getElementById('tr-t-solicitacao').value = t.solicitacao || '';
+            document.getElementById('tr-t-autorizacao').value = t.autorizacao || '';
+            document.getElementById('tr-t-liberacao').value = t.liberacao || '';
+            document.getElementById('tr-t-transferencia').value = t.transferencia || getNowDateTimeLocal();
+
+            document.getElementById('transfer-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.openEditHistoryModal = function(id) {
+            const p = appState.historyPatients.find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('transfer-modal-title').textContent = 'Editar Horários da Transferência';
+            document.getElementById('tr-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Salvar Horários</span>';
+            document.getElementById('tr-mode').value = 'edit-history';
+            document.getElementById('tr-id').value = p.id;
+            document.getElementById('transfer-patient-name').textContent = `${p.nome} • Atend: ${p.atendimento}`;
+            document.getElementById('tr-destino').value = p.transferDestino || 'Apartamento';
+            document.getElementById('tr-leito').value = p.transferLeito || '';
+
+            const t = p.timeline || {};
+            document.getElementById('tr-t-solicitacao').value = t.solicitacao || '';
+            document.getElementById('tr-t-autorizacao').value = t.autorizacao || '';
+            document.getElementById('tr-t-liberacao').value = t.liberacao || '';
+            document.getElementById('tr-t-transferencia').value = t.transferencia || '';
+
+            document.getElementById('transfer-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeTransferModal = function() {
+            document.getElementById('transfer-modal').classList.add('hidden');
+        };
+
+        window.confirmTransfer = function(e) {
+            e.preventDefault();
+            const mode = document.getElementById('tr-mode').value;
+            const id = document.getElementById('tr-id').value;
+            const destino = document.getElementById('tr-destino').value;
+            const leito = document.getElementById('tr-leito').value.trim();
+            const timeline = {
+                solicitacao: document.getElementById('tr-t-solicitacao').value,
+                autorizacao: document.getElementById('tr-t-autorizacao').value,
+                liberacao: document.getElementById('tr-t-liberacao').value,
+                transferencia: document.getElementById('tr-t-transferencia').value
+            };
+
+            if (mode === 'transfer') {
+                const p = appState.activePatients.find(item => item.id === id);
+                if (!p) return;
+                const historyRecord = {
+                    ...p,
+                    transferDestino: destino,
+                    transferLeito: leito,
+                    transferredAt: Date.now(),
+                    timeline
+                };
+                cloudSaveHistoryPatient(historyRecord);
+                cloudDeleteActivePatient(id);
+                closeTransferModal();
+                showToast(`${p.nome} transferido para ${destino} (${leito}).`, 'success');
+            } else {
+                const p = appState.historyPatients.find(item => item.id === id);
+                if (!p) return;
+                p.transferDestino = destino;
+                p.transferLeito = leito;
+                p.timeline = timeline;
+                cloudSaveHistoryPatient(p);
+                closeTransferModal();
+                showToast('Horários do histórico atualizados.', 'success');
+            }
+        };
+
+        window.restoreToActiveMap = function(id) {
+            const p = appState.historyPatients.find(item => item.id === id);
+            if (!p) return;
+            openConfirmModal(
+                'Restaurar para o Mapa Ativo',
+                `Deseja retornar ${p.nome} para o Mapa Ativo?`,
+                () => {
+                    const restored = { ...p };
+                    delete restored.transferredAt;
+                    cloudSaveActivePatient(restored);
+                    cloudDeleteHistoryPatient(id);
+                    showToast(`${p.nome} restaurado para o Mapa Ativo.`, 'info');
+                }
+            );
+        };
+
+        // ==========================================
+        // CONFIRMATION MODAL & DELETIONS
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        };
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if (pendingConfirmCallback) pendingConfirmCallback();
+            closeConfirmModal();
+        });
+
+        window.requestDeleteActive = function(id) {
+            const p = appState.activePatients.find(item => item.id === id);
+            if (!p) return;
+            openConfirmModal('Excluir Paciente', `Tem certeza que deseja remover ${p.nome} do Mapa Ativo?`, () => {
+                cloudDeleteActivePatient(id);
+                showToast('Paciente removido do mapa.', 'warning');
+            });
+        };
+
+        window.requestDeleteHistory = function(id) {
+            const p = appState.historyPatients.find(item => item.id === id);
+            if (!p) return;
+            openConfirmModal('Excluir Registro', `Remover ${p.nome} permanentemente do Histórico de Transferências?`, () => {
+                cloudDeleteHistoryPatient(id);
+                showToast('Registro removido do histórico.', 'warning');
+            });
+        };
+
+        // ==========================================
+        // BACKUP EXPORT / IMPORT (JSON)
+        // ==========================================
+        window.toggleBackupMenu = function() {
+            document.getElementById('backup-menu').classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('backup-menu');
+            if (menu && !menu.classList.contains('hidden') && !e.target.closest('#backup-menu') && !e.target.closest('[onclick="toggleBackupMenu()"]')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        window.exportBackupJSON = function() {
+            document.getElementById('backup-menu').classList.add('hidden');
+            const payload = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                header: appState.header,
+                activePatients: appState.activePatients,
+                historyPatients: appState.historyPatients
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_mapa_hmar_${appState.header.date || 'data'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Arquivo de backup JSON baixado.', 'success');
+        };
+
+        window.triggerImportBackup = function() {
+            document.getElementById('backup-menu').classList.add('hidden');
+            document.getElementById('import-json-input').click();
+        };
+
+        window.handleImportJSON = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.activePatients) && !Array.isArray(data.historyPatients)) {
+                        showToast('Arquivo de backup inválido.', 'error');
+                        return;
+                    }
+                    openConfirmModal(
+                        'Restaurar Backup',
+                        `Deseja restaurar ${(data.activePatients || []).length} pacientes ativos e ${(data.historyPatients || []).length} do histórico?`,
+                        async () => {
+                            if (data.header) {
+                                appState.header = data.header;
+                                syncHeaderUI();
+                                await cloudSaveHeader();
+                            }
+                            for (const p of (data.activePatients || [])) {
+                                await cloudSaveActivePatient(p);
+                            }
+                            for (const h of (data.historyPatients || [])) {
+                                await cloudSaveHistoryPatient(h);
+                            }
+                            showToast('Backup restaurado com sucesso!', 'success');
+                        }
+                    );
+                } catch (err) {
+                    showToast('Erro ao ler arquivo JSON.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        // ==========================================
+        // PRINTING (A4 LANDSCAPE CLINICAL FORMAT)
+        // ==========================================
+        window.printCurrentView = function() {
+            const printContainer = document.getElementById('print-container');
+            const titleStr = `MAPA DE ENFERMAGEM HMAR ${formatDateBR(appState.header.date)} ${appState.header.shift}`;
+            const nowStr = new Date().toLocaleString('pt-BR');
+
+            if (currentTab === 'active') {
+                const list = getFilteredList(appState.activePatients);
+                const rows = list.map(p => {
+                    const specDisplay = p.especialidade === 'Outros' && p.especialidadeOutros ? p.especialidadeOutros : p.especialidade;
+                    const hasAllergy = p.alergias && p.alergias.trim() !== '' && p.alergias.trim().toUpperCase() !== 'NEGA';
+                    const examsText = (p.exames || []).map(ex =>
+                        `<span class="${ex.status === 'Realizado' ? 'print-badge-green' : 'print-badge-amber'}">[${ex.status === 'Realizado' ? 'OK' : 'PEND'}] ${escapeHTML(ex.label)}</span>`
+                    ).join('<br>');
+                    const pendList = formatPendenciasList(p.pendencias).join(', ');
+
+                    return `
+                        <tr>
+                            <td><strong>${escapeHTML(p.nome)}</strong><br>Atend: ${escapeHTML(p.atendimento)}<br>DN: ${formatDateBR(p.dn)} (${escapeHTML(p.idade || '—')})</td>
+                            <td>${escapeHTML(specDisplay)}</td>
+                            <td>${escapeHTML(p.queixa || '—')}</td>
+                            <td>${escapeHTML(p.dispositivo || '—')}</td>
+                            <td>${escapeHTML(p.atb || '—')}</td>
+                            <td>${hasAllergy ? `<span class="print-badge-red">ALERGIA: ${escapeHTML(p.alergias)}</span><br>` : `Alerg: ${escapeHTML(p.alergias || 'NEGA')}<br>`}Comorb: ${escapeHTML(p.comorbidades || '—')}</td>
+                            <td>${examsText || '—'}</td>
+                            <td>${escapeHTML(p.dieta || '—')}<br><strong>${p.dietaLiberada ? 'LIBERADA' : 'NÃO LIBERADA'}</strong></td>
+                            <td><strong>${escapeHTML(p.perfil)}</strong><br>${escapeHTML(p.leitoStatus)} ${p.leitoNumero ? `- ${escapeHTML(p.leitoNumero)}` : ''}</td>
+                            <td>${escapeHTML(pendList || '—')}</td>
+                        </tr>`;
+                }).join('');
+
+                printContainer.innerHTML = `
+                    <div class="print-header">
+                        <div>
+                            <h1 style="font-size:14pt; font-weight:800; margin:0;">${titleStr}</h1>
+                            <p style="font-size:8pt; margin:2px 0 0 0;">Total de Pacientes no Mapa Ativo: ${list.length}</p>
+                        </div>
+                        <div style="font-size:7.5pt; text-align:right;">Impresso em: ${nowStr}</div>
+                    </div>
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <th>Nome / Atend / DN / Idade</th>
+                                <th>Espec.</th>
+                                <th>Queixa Principal</th>
+                                <th>Dispositivo</th>
+                                <th>ATB</th>
+                                <th>Alergias e Comorbidades</th>
+                                <th>Exames (Pend / Realiz)</th>
+                                <th>Dieta</th>
+                                <th>Perfil / Leito</th>
+                                <th>Pendências</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows || '<tr><td colspan="10" style="text-align:center;">Nenhum paciente listado.</td></tr>'}</tbody>
+                    </table>`;
+            } else {
+                const list = getFilteredList(appState.historyPatients);
+                const rows = list.map(p => {
+                    const t = p.timeline || {};
+                    return `
+                        <tr>
+                            <td><strong>${escapeHTML(p.nome)}</strong><br>Atend: ${escapeHTML(p.atendimento)}</td>
+                            <td>${escapeHTML(p.especialidade)}</td>
+                            <td>${escapeHTML(p.queixa || '—')}</td>
+                            <td><strong>${escapeHTML(p.transferDestino || '—')}</strong><br>Leito: ${escapeHTML(p.transferLeito || '—')}</td>
+                            <td>${formatDateTimeBR(t.solicitacao)}</td>
+                            <td>${formatDateTimeBR(t.autorizacao)}</td>
+                            <td>${formatDateTimeBR(t.liberacao)}</td>
+                            <td><strong>${formatDateTimeBR(t.transferencia)}</strong></td>
+                        </tr>`;
+                }).join('');
+
+                printContainer.innerHTML = `
+                    <div class="print-header">
+                        <div>
+                            <h1 style="font-size:14pt; font-weight:800; margin:0;">HISTÓRICO DE TRANSFERÊNCIAS - ${titleStr}</h1>
+                            <p style="font-size:8pt; margin:2px 0 0 0;">Total de Transferências: ${list.length}</p>
+                        </div>
+                        <div style="font-size:7.5pt; text-align:right;">Impresso em: ${nowStr}</div>
+                    </div>
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <th>Paciente / Atendimento</th>
+                                <th>Especialidade</th>
+                                <th>Queixa Principal</th>
+                                <th>Destino / Leito</th>
+                                <th>1. Solicitação</th>
+                                <th>2. Autorização</th>
+                                <th>3. Liberação Leito</th>
+                                <th>4. Transferência</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows || '<tr><td colspan="8" style="text-align:center;">Nenhuma transferência registrada.</td></tr>'}</tbody>
+                    </table>`;
+            }
+
+            window.print();
+        };
+
+        // ==========================================
+        // BOOTSTRAP APP
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalBackup();
+            syncHeaderUI();
+            setViewMode(viewMode);
+            initCloudSync();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
