@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1324" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mapa HMAR" />
+  <title>MAPA DE ENFERMAGEM HMAR</title>
+  <style>
+    :root {
+      --bg: #0b1324;
+      --surface: #111c33;
+      --surface-2: #172542;
+      --surface-3: #1e3054;
+      --border: #25385e;
+      --text: #eef3fb;
+      --text-muted: #94a7c6;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #d4a853;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --purple: #8b5cf6;
+      --purple-bg: rgba(139, 92, 246, 0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light-mode {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent: #b45309;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --purple-bg: rgba(139, 92, 246, 0.12);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title .accent-badge {
+      background: rgba(212, 168, 83, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(212, 168, 83, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+    .dot.offline { background: var(--warning); }
+    .dot.cloud { background: var(--primary); }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .control-input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .control-input:focus { border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { filter: brightness(0.92); }
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-warning {
+      background: var(--warning-bg);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--warning);
+    }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-xs { padding: 3px 7px; font-size: 0.72rem; }
+
+    /* Main Layout */
+    .container {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Stats & Tabs Bar */
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-count {
+      background: rgba(255,255,255,0.18);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .kpi-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-pill strong { font-size: 0.9rem; color: var(--text); }
+    .kpi-pill span { color: var(--text-muted); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1 1 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .chip-filter {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-filter.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Desktop Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    table.clinical-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1320px;
+      font-size: 0.8rem;
+    }
+    table.clinical-table thead th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.clinical-table tbody td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.clinical-table tbody tr:hover {
+      background: rgba(59, 130, 246, 0.05);
+    }
+    table.clinical-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .badge-blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+    body.light-mode .badge-blue { color: #1d4ed8; }
+    .badge-green { background: var(--success-bg); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-amber { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-red { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-purple { background: var(--purple-bg); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.4); }
+    body.light-mode .badge-purple { color: #6d28d9; }
+    .badge-neutral { background: var(--surface-3); color: var(--text); border: 1px solid var(--border); }
+
+    .patient-name {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--text);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .meta-line {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .allergy-alert {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: var(--danger);
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .exam-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      margin: 0 4px 4px 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .exam-chip.pendente {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .exam-chip.realizado {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+      text-decoration: line-through;
+    }
+    .clickable-toggle {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .cell-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 96px;
+    }
+
+    /* Mobile Cards */
+    .cards-grid {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .p-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+    .p-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .p-card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .p-field {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+    .p-field.full { grid-column: 1 / -1; }
+    .p-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .p-value {
+      font-size: 0.81rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .p-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 46px 18px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 20, 0.78);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .modal.modal-sm { max-width: 560px; }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .modal-header h2 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-2);
+      flex-wrap: wrap;
+    }
+
+    .form-section {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .form-section-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+    }
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus { border-color: var(--primary); }
+    .field-group textarea { resize: vertical; min-height: 58px; }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .quick-pill {
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    .exam-builder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .exam-builder select,
+    .exam-builder input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.82rem;
+    }
+    .exam-list-edit {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .exam-edit-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .exam-edit-item button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 3px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--primary);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Print Header (hidden on screen) */
+    .print-header { display: none; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .table-wrap { display: none; }
+      .cards-grid { display: flex; }
+    }
+    @media (max-width: 700px) {
+      .col-8, .col-6, .col-4, .col-3 { grid-column: span 12; }
+      .topbar { padding: 10px 12px; }
+      .container { padding: 12px; }
+      .brand-title { font-size: 0.96rem; }
+      .p-card-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print Styles (A4 Landscape) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 9pt !important;
+      }
+      .topbar, .subbar, .filter-bar, .cards-grid, .modal-backdrop, .toast, .no-print {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 2px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .print-header h1 {
+        font-size: 13pt;
+        font-weight: 800;
+        color: #000;
+        text-transform: uppercase;
+      }
+      .print-header .print-meta {
+        font-size: 8.5pt;
+        color: #222;
+      }
+      .table-wrap {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      table.clinical-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 7.8pt !important;
+        color: #000 !important;
+      }
+      table.clinical-table thead th {
+        background: #e5e7eb !important;
+        color: #000 !important;
+        border: 1px solid #444 !important;
+        padding: 5px 5px !important;
+        font-size: 7pt !important;
+      }
+      table.clinical-table tbody td {
+        border: 1px solid #666 !important;
+        padding: 5px 5px !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .patient-name, .meta-line { color: #000 !important; }
+      .badge, .exam-chip, .allergy-alert {
+        border: 1px solid #555 !important;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 1px 4px !important;
+        font-size: 7pt !important;
+      }
+      .allergy-alert { font-weight: 800 !important; border: 1.5px solid #000 !important; }
+      .exam-chip.realizado { text-decoration: line-through !important; }
+      .print-hide-col { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <div class="brand-title">
+          <span id="dynamicMapTitle">MAPA DE ENFERMAGEM HMAR</span>
+          <span class="accent-badge" id="shiftBadge">MT</span>
+        </div>
+        <div class="status-strip">
+          <span class="status-dot">
+            <span class="dot" id="localDot"></span>
+            <span id="localBackupStatus">Backup local ativo</span>
+          </span>
+          <span class="status-dot">
+            <span class="dot offline" id="cloudDot"></span>
+            <span id="cloudStatusText">Nuvem: Somente Local (clique em Nuvem para conectar)</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <input type="date" id="mapDate" class="control-input" title="Data do plantão" />
+        <select id="mapShift" class="control-input" title="Turno do plantão">
+          <option value="MT">MT (Manhã/Tarde)</option>
+          <option value="N">N (Noturno)</option>
+        </select>
+        <button class="btn btn-primary" onclick="openPatientModal()">+ Novo Paciente</button>
+        <button class="btn" onclick="printCurrentView()">Imprimir</button>
+        <button class="btn" onclick="openCloudModal()">Nuvem / Backup</button>
+        <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Alternar tema">Claro/Escuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Print-only Header -->
+    <div class="print-header">
+      <h1 id="printTitle">MAPA DE ENFERMAGEM HMAR</h1>
+      <div class="print-meta" id="printMeta"></div>
+    </div>
+
+    <!-- Tabs & KPIs -->
+    <div class="subbar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabActive" onclick="switchTab('active')">
+          Mapa Ativo <span class="tab-count" id="countActive">0</span>
+        </button>
+        <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">
+          Histórico de Transferências <span class="tab-count" id="countHistory">0</span>
+        </button>
+      </div>
+
+      <div class="kpi-strip" id="kpiStrip"></div>
+    </div>
+
+    <!-- Search & Quick Filters -->
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="search-box" placeholder="Buscar por nome, atendimento, especialidade, leito, ATB ou exame..." oninput="renderAll()" />
+      <button class="chip-filter active" data-filter="ALL" onclick="setFilter('ALL', this)">Todos</button>
+      <button class="chip-filter" data-filter="OBSERVACAO" onclick="setFilter('OBSERVACAO', this)">Observação</button>
+      <button class="chip-filter" data-filter="APARTAMENTO" onclick="setFilter('APARTAMENTO', this)">Internação Apto</button>
+      <button class="chip-filter" data-filter="UTI" onclick="setFilter('UTI', this)">Internação UTI</button>
+      <button class="chip-filter" data-filter="PENDENCIAS" onclick="setFilter('PENDENCIAS', this)">Com Pendências</button>
+    </div>
+
+    <!-- ACTIVE MAP VIEW -->
+    <section id="activeSection">
+      <div class="table-wrap" id="activeTableWrap">
+        <table class="clinical-table">
+          <thead>
+            <tr>
+              <th>Paciente / Atend. / DN</th>
+              <th>Espec. / Queixa</th>
+              <th>Dispositivos / ATB</th>
+              <th>Alergias / Comorbidades</th>
+              <th>Exames (Clique p/ alternar)</th>
+              <th>Dieta</th>
+              <th>Perfil / Leito</th>
+              <th>Pendências</th>
+              <th class="print-hide-col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="activeTableBody"></tbody>
+        </table>
+      </div>
+      <div class="cards-grid" id="activeCards"></div>
+      <div class="empty-state" id="activeEmpty" style="display:none;">
+        <h3>Nenhum paciente no mapa ativo</h3>
+        <p>Clique em <strong>+ Novo Paciente</strong> para iniciar a passagem de plantão.</p>
+      </div>
+    </section>
+
+    <!-- TRANSFER HISTORY VIEW -->
+    <section id="historySection" style="display:none;">
+      <div class="table-wrap" id="historyTableWrap">
+        <table class="clinical-table">
+          <thead>
+            <tr>
+              <th>Paciente / Atend. / DN</th>
+              <th>Espec. / Queixa</th>
+              <th>Destino / Leito</th>
+              <th>Solicitação Intern.</th>
+              <th>Autorização</th>
+              <th>Liberação do Leito</th>
+              <th>Transferência</th>
+              <th>Resumo Clínico / Obs.</th>
+              <th class="print-hide-col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="cards-grid" id="historyCards"></div>
+      <div class="empty-state" id="historyEmpty" style="display:none;">
+        <h3>Nenhuma transferência registrada</h3>
+        <p>Quando um paciente for transferido para UTI ou Apartamento, ele sairá do mapa ativo e aparecerá aqui com todos os horários.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD / EDIT PATIENT -->
+  <div class="modal-backdrop" id="patientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="patientModalTitle">Novo Paciente</h2>
+        <button class="btn btn-sm" onclick="closeModal('patientModal')">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editPatientId" />
+
+        <!-- Identificação -->
+        <div class="form-section">
+          <div class="form-section-title">1. Identificação e Especialidade</div>
+          <div class="form-grid">
+            <div class="field-group col-6">
+              <label>Nome Completo *</label>
+              <input type="text" id="fNome" placeholder="EX: MARIA DA SILVA" style="text-transform:uppercase;" />
+            </div>
+            <div class="field-group col-3">
+              <label>Atendimento *</label>
+              <input type="text" id="fAtendimento" placeholder="Nº do atendimento" />
+            </div>
+            <div class="field-group col-3">
+              <label>DN (Data de Nasc.)</label>
+              <input type="date" id="fDn" oninput="updateAgePreview()" />
+            </div>
+            <div class="field-group col-3">
+              <label>Idade (Automática)</label>
+              <input type="text" id="fIdade" placeholder="Calculada pela DN" readonly />
+            </div>
+            <div class="field-group col-4">
+              <label>Especialidade</label>
+              <select id="fEspecialidade" onchange="toggleOtherSpec()">
+                <option value="Clínica Médica">Clínica Médica</option>
+                <option value="Cirurgia">Cirurgia</option>
+                <option value="Ortopedia">Ortopedia</option>
+                <option value="Cardiologia">Cardiologia</option>
+                <option value="Neurologia">Neurologia</option>
+                <option value="Urologia">Urologia</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="field-group col-5" id="otherSpecWrap" style="display:none;">
+              <label>Especificar Especialidade</label>
+              <input type="text" id="fEspecialidadeOutro" placeholder="Digite a especialidade" />
+            </div>
+            <div class="field-group col-12">
+              <label>Queixa Principal / HD</label>
+              <input type="text" id="fQueixa" placeholder="Ex: Dor abdominal em FID há 24h / Dispneia / Queda da própria altura" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dispositivos, ATB, Alergias -->
+        <div class="form-section">
+          <div class="form-section-title">2. Dispositivos, ATB, Alergias e Comorbidades</div>
+          <div class="form-grid">
+            <div class="field-group col-6">
+              <label>Dispositivos</label>
+              <input type="text" id="fDispositivo" placeholder="Ex: AVP MSD 20G, CN 4L/min, SVD" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','AVP MSD 20G')">+ AVP MSD 20G</button>
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','AVP MSE 20G')">+ AVP MSE 20G</button>
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','CN 4L/min')">+ CN 4L/min</button>
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','SVD')">+ SVD</button>
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','SNG')">+ SNG</button>
+                <button type="button" class="quick-pill" onclick="appendText('fDispositivo','CVC')">+ CVC</button>
+              </div>
+            </div>
+            <div class="field-group col-6">
+              <label>ATB (Antibioticoterapia)</label>
+              <input type="text" id="fAtb" placeholder="Ex: Ceftriaxona D1 + Metronidazol D1 ou NÃO" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="document.getElementById('fAtb').value='SEM ATB'">Sem ATB</button>
+                <button type="button" class="quick-pill" onclick="appendText('fAtb','Ceftriaxona D0')">+ Ceftriaxona</button>
+                <button type="button" class="quick-pill" onclick="appendText('fAtb','Tazocin D0')">+ Tazocin</button>
+              </div>
+            </div>
+            <div class="field-group col-6">
+              <label>Alergias</label>
+              <input type="text" id="fAlergias" placeholder="Ex: DIPIRONA / PENICILINA ou NEGA" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="document.getElementById('fAlergias').value='NEGA'">NEGA ALERGIAS</button>
+                <button type="button" class="quick-pill" onclick="appendText('fAlergias','DIPIRONA')">+ Dipirona</button>
+                <button type="button" class="quick-pill" onclick="appendText('fAlergias','IODO/CONTRASTE')">+ Contraste</button>
+                <button type="button" class="quick-pill" onclick="appendText('fAlergias','AINE')">+ AINE</button>
+              </div>
+            </div>
+            <div class="field-group col-6">
+              <label>Comorbidades</label>
+              <input type="text" id="fComorbidades" placeholder="Ex: HAS, DM2, Cardiopata ou NEGA" />
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="document.getElementById('fComorbidades').value='NEGA'">NEGA</button>
+                <button type="button" class="quick-pill" onclick="appendText('fComorbidades','HAS')">+ HAS</button>
+                <button type="button" class="quick-pill" onclick="appendText('fComorbidades','DM2')">+ DM2</button>
+                <button type="button" class="quick-pill" onclick="appendText('fComorbidades','DPOC')">+ DPOC</button>
+                <button type="button" class="quick-pill" onclick="appendText('fComorbidades','DRC')">+ DRC</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exames -->
+        <div class="form-section">
+          <div class="form-section-title">3. Exames Pendentes e Realizados</div>
+          <div class="exam-builder">
+            <select id="exType" onchange="updateExamBuilderFields()">
+              <option value="LAB">LAB</option>
+              <option value="ECG">ECG</option>
+              <option value="GASO">GASO</option>
+              <option value="TC ABD">TC ABD</option>
+              <option value="TC TÓRAX">TC TÓRAX</option>
+              <option value="TC CRÂNIO">TC CRÂNIO</option>
+              <option value="ANGIOTC">ANGIOTC</option>
+              <option value="USG">USG</option>
+              <option value="RM">RM</option>
+              <option value="RX">RX</option>
+              <option value="OUTRO">OUTRO</option>
+            </select>
+            <select id="exContrast" style="display:none;">
+              <option value="S/ CONTRASTE">Sem Contraste</option>
+              <option value="C/ CONTRASTE">Com Contraste</option>
+            </select>
+            <input type="text" id="exDetail" placeholder="Detalhe (ex: Abdome total, MMII, Tórax...)" style="flex:1; min-width:150px;" />
+            <select id="exStatus">
+              <option value="pendente">Pendente</option>
+              <option value="realizado">Realizado</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addExamToForm()">+ Adicionar Exame</button>
+          </div>
+          <div class="quick-pills" style="margin-bottom:8px;">
+            <button type="button" class="quick-pill" onclick="quickAddExam('LAB','','pendente')">+ LAB (Pend.)</button>
+            <button type="button" class="quick-pill" onclick="quickAddExam('ECG','','pendente')">+ ECG (Pend.)</button>
+            <button type="button" class="quick-pill" onclick="quickAddExam('GASO','','pendente')">+ GASO (Pend.)</button>
+            <button type="button" class="quick-pill" onclick="quickAddExam('TC TÓRAX','S/ CONTRASTE','pendente')">+ TC Tórax S/C</button>
+            <button type="button" class="quick-pill" onclick="quickAddExam('TC CRÂNIO','S/ CONTRASTE','pendente')">+ TC Crânio S/C</button>
+            <button type="button" class="quick-pill" onclick="quickAddExam('TC ABD','C/ CONTRASTE','pendente')">+ TC Abd C/C</button>
+          </div>
+          <div class="exam-list-edit" id="formExamList"></div>
+        </div>
+
+        <!-- Dieta, Perfil e Leito -->
+        <div class="form-section">
+          <div class="form-section-title">4. Dieta, Perfil de Internação e Leito</div>
+          <div class="form-grid">
+            <div class="field-group col-4">
+              <label>Tipo de Dieta</label>
+              <select id="fDietaTipo">
+                <option value="Geral">Geral</option>
+                <option value="Branda">Branda</option>
+                <option value="Hipossódica">Hipossódica</option>
+                <option value="Para DM (Hipoglicídica)">Para DM (Hipoglicídica)</option>
+                <option value="Hipossódica + DM">Hipossódica + DM</option>
+                <option value="Pastosa">Pastosa</option>
+                <option value="Líquida">Líquida</option>
+                <option value="Zero / Jejum">Zero / Jejum</option>
+                <option value="Enteral (SNE)">Enteral (SNE)</option>
+              </select>
+            </div>
+            <div class="field-group col-4">
+              <label>Status da Dieta</label>
+              <select id="fDietaStatus">
+                <option value="LIBERADA">Liberada</option>
+                <option value="NÃO LIBERADA">Não Liberada</option>
+              </select>
+            </div>
+            <div class="field-group col-4">
+              <label>Perfil / Destino</label>
+              <select id="fPerfil">
+                <option value="OBSERVACAO">Observação</option>
+                <option value="APARTAMENTO">Internação Apartamento</option>
+                <option value="UTI">Internação UTI</option>
+              </select>
+            </div>
+            <div class="field-group col-4">
+              <label>Tipo de Leito</label>
+              <select id="fLeitoTipo">
+                <option value="Observação">Observação</option>
+                <option value="Apartamento">Apartamento</option>
+                <option value="UTI">UTI</option>
+                <option value="Isolamento">Isolamento</option>
+                <option value="Sala Vermelha">Sala Vermelha</option>
+              </select>
+            </div>
+            <div class="field-group col-4">
+              <label>Leito Liberado?</label>
+              <select id="fLeitoLiberado">
+                <option value="NÃO">Não Liberado / Aguardando</option>
+                <option value="SIM">Sim - Liberado</option>
+              </select>
+            </div>
+            <div class="field-group col-4">
+              <label>Número do Leito</label>
+              <input type="text" id="fLeitoNumero" placeholder="Ex: OBS 04 / APTO 302 / UTI 08" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pendências -->
+        <div class="form-section">
+          <div class="form-section-title">5. Pendências de Enfermagem / Plantão</div>
+          <div class="form-grid">
+            <div class="field-group col-12">
+              <label>Pendências (Evolução, Termos, Procedimentos)</label>
+              <textarea id="fPendencias" placeholder="Ex: Evolução de enfermagem, assinatura de termo de internação, troca de curativo, aguarda avaliação cirúrgica..."></textarea>
+              <div class="quick-pills">
+                <button type="button" class="quick-pill" onclick="appendText('fPendencias','Evolução de enfermagem')">+ Evolução</button>
+                <button type="button" class="quick-pill" onclick="appendText('fPendencias','Termo de internação')">+ Termo Internação</button>
+                <button type="button" class="quick-pill" onclick="appendText('fPendencias','Termo de consentimento')">+ Termo Consentimento</button>
+                <button type="button" class="quick-pill" onclick="appendText('fPendencias','Procedimento pendente')">+ Procedimento</button>
+                <button type="button" class="quick-pill" onclick="appendText('fPendencias','Aguarda parecer')">+ Aguarda Parecer</button>
+                <button type="button" class="quick-pill" onclick="document.getElementById('fPendencias').value='SEM PENDÊNCIAS'">Sem Pendências</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('patientModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="savePatient()">Salvar no Mapa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER PATIENT / EDIT HISTORY TIMESTAMPS -->
+  <div class="modal-backdrop" id="transferModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="transferModalTitle">Transferir Paciente</h2>
+        <button class="btn btn-sm" onclick="closeModal('transferModal')">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="transferMode" value="new" />
+        <input type="hidden" id="transferRecordId" />
+        <div class="p-field">
+          <div class="p-label">Paciente</div>
+          <div class="p-value" id="transferPatientLabel" style="font-weight:800;"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-group col-6">
+            <label>Destino da Transferência *</label>
+            <select id="tDestino">
+              <option value="APARTAMENTO">Internação Apartamento</option>
+              <option value="UTI">Internação UTI</option>
+              <option value="CENTRO CIRÚRGICO">Centro Cirúrgico</option>
+              <option value="ALTA / OUTRO">Alta / Outro Setor</option>
+            </select>
+          </div>
+          <div class="field-group col-6">
+            <label>Número do Leito de Destino</label>
+            <input type="text" id="tLeitoDestino" placeholder="Ex: APTO 405 / UTI 03" />
+          </div>
+
+          <div class="field-group col-6">
+            <label>Hora Solicitação Internamento</label>
+            <input type="datetime-local" id="tHoraSolicitacao" />
+          </div>
+          <div class="field-group col-6">
+            <label>Hora da Autorização</label>
+            <input type="datetime-local" id="tHoraAutorizacao" />
+          </div>
+          <div class="field-group col-6">
+            <label>Hora Liberação do Leito</label>
+            <input type="datetime-local" id="tHoraLiberacao" />
+          </div>
+          <div class="field-group col-6">
+            <label>Hora da Transferência *</label>
+            <input type="datetime-local" id="tHoraTransferencia" />
+          </div>
+
+          <div class="field-group col-12">
+            <label>Observações da Transferência</label>
+            <textarea id="tObs" placeholder="Ex: Transferido em maca com O2 sob CN 3L/min, estável, acompanhado de familiar."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('transferModal')">Cancelar</button>
+        <button class="btn btn-success" onclick="confirmTransfer()">Confirmar e Salvar Histórico</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CLOUD SYNC & LOCAL BACKUP -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Nuvem e Backup Local</h2>
+        <button class="btn btn-sm" onclick="closeModal('cloudModal')">Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-section">
+          <div class="form-section-title">Backup Automático no Dispositivo</div>
+          <p style="font-size:0.81rem; color:var(--text-muted); margin-bottom:10px;">
+            Todas as alterações são salvas automaticamente na memória deste dispositivo. Você também pode exportar ou restaurar um arquivo de backup manual (.json).
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="exportBackupJSON()">Exportar Backup (.json)</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Restaurar Backup (.json)
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Sincronização em Nuvem (Firebase Firestore)</div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+            Para sincronizar em tempo real entre celular e computador, cole o bloco <code>firebaseConfig</code> do seu projeto Firebase abaixo e defina o código do setor.
+          </p>
+          <div class="form-grid">
+            <div class="field-group col-12">
+              <label>Código do Setor / Sala (igual no celular e PC)</label>
+              <input type="text" id="cfgRoomId" placeholder="Ex: HMAR-OBS-ADULTO" value="HMAR-OBS-ADULTO" />
+            </div>
+            <div class="field-group col-12">
+              <label>Firebase Config (JSON)</label>
+              <textarea id="cfgFirebaseJson" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'></textarea>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button class="btn btn-success btn-sm" onclick="saveCloudConfig()">Conectar Nuvem</button>
+            <button class="btn btn-danger btn-sm" onclick="disconnectCloud()">Desconectar Nuvem</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('cloudModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDKs (loaded cleanly when online) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================
+    // CONFIGURAÇÃO OPCIONAL DIRETA NO CÓDIGO (FIREBASE)
+    // Se preferir deixar fixo no GitHub, preencha DEFAULT_FIREBASE_CONFIG abaixo.
+    // =========================================================
+    const DEFAULT_FIREBASE_CONFIG = null;
+    const DEFAULT_ROOM_ID = 'HMAR-OBS-ADULTO';
+
+    const STORAGE_KEY = 'hmar_mapa_enfermagem_v1';
+    const CLOUD_CFG_KEY = 'hmar_cloud_config_v1';
+    const THEME_KEY = 'hmar_theme_v1';
+
+    let state = {
+      meta: {
+        date: getTodayISO(),
+        shift: 'MT',
+        updatedAt: new Date().toISOString()
+      },
+      patients: [],
+      history: []
+    };
+
+    let currentTab = 'active';
+    let currentFilter = 'ALL';
+    let formExams = [];
+    let db = null;
+    let unsubscribeCloud = null;
+    let isApplyingRemote = false;
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    function init() {
+      // Theme
+      if (localStorage.getItem(THEME_KEY) === 'light') {
+        document.body.classList.add('light-mode');
+      }
+
+      // Load local backup
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              meta: parsed.meta || { date: getTodayISO(), shift: 'MT', updatedAt: new Date().toISOString() },
+              patients: Array.isArray(parsed.patients) ? parsed.patients : [],
+              history: Array.isArray(parsed.history) ? parsed.history : []
+            };
+          }
+        } catch (e) {
+          console.error('Erro ao ler backup local:', e);
+        }
+      }
+
+      // Bind header inputs
+      const dateEl = document.getElementById('mapDate');
+      const shiftEl = document.getElementById('mapShift');
+      dateEl.value = state.meta.date || getTodayISO();
+      shiftEl.value = state.meta.shift || 'MT';
+
+      dateEl.addEventListener('change', () => {
+        state.meta.date = dateEl.value;
+        persistState();
+        updateHeaderTitle();
+      });
+      shiftEl.addEventListener('change', () => {
+        state.meta.shift = shiftEl.value;
+        persistState();
+        updateHeaderTitle();
+      });
+
+      updateHeaderTitle();
+      updateLocalStatus();
+      renderAll();
+      initCloudFromSavedConfig();
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function getNowDateTimeLocal() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 16);
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '--/--/----';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatDateTimeBR(dt) {
+      if (!dt) return '—';
+      const [datePart, timePart] = dt.split('T');
+      if (!datePart) return dt;
+      return `${formatDateBR(datePart)} ${timePart ? timePart.slice(0,5) : ''}`.trim();
+    }
+
+    function calculateAge(dn) {
+      if (!dn) return '';
+      const birth = new Date(dn + 'T00:00:00');
+      if (isNaN(birth.getTime())) return '';
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      const m = today.getMonth() - birth.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+      return age >= 0 ? `${age}a` : '';
+    }
+
+    function updateHeaderTitle() {
+      const formattedDate = formatDateBR(state.meta.date);
+      const shift = state.meta.shift || 'MT';
+      const fullTitle = `MAPA DE ENFERMAGEM HMAR ${formattedDate} ${shift}`;
+      document.getElementById('dynamicMapTitle').textContent = fullTitle;
+      document.getElementById('shiftBadge').textContent = shift;
+      document.title = fullTitle;
+    }
+
+    function updateLocalStatus() {
+      const timeStr = state.meta.updatedAt
+        ? new Date(state.meta.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : '--:--';
+      document.getElementById('localBackupStatus').textContent = `Backup local salvo às ${timeStr}`;
+    }
+
+    // =========================================================
+    // PERSISTENCE (LOCAL + FIREBASE CLOUD)
+    // =========================================================
+    function persistState() {
+      state.meta.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateLocalStatus();
+      } catch (e) {
+        showToast('Erro ao salvar no dispositivo (memória cheia).');
+      }
+
+      if (db && !isApplyingRemote) {
+        const roomId = getRoomId();
+        db.collection('mapas_enfermagem').doc(roomId).set(state)
+          .then(() => setCloudStatus(true, `Nuvem sincronizada (${roomId})`))
+          .catch(err => {
+            console.error('Erro Firestore:', err);
+            setCloudStatus(false, 'Erro ao sincronizar nuvem (salvo localmente)');
+          });
+      }
+    }
+
+    function getRoomId() {
+      const savedCfg = getSavedCloudConfig();
+      return (savedCfg && savedCfg.roomId) ? savedCfg.roomId : DEFAULT_ROOM_ID;
+    }
+
+    function getSavedCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      if (DEFAULT_FIREBASE_CONFIG) {
+        return { roomId: DEFAULT_ROOM_ID, config: DEFAULT_FIREBASE_CONFIG };
+      }
+      return null;
+    }
+
+    function setCloudStatus(online, text) {
+      const dot = document.getElementById('cloudDot');
+      const label = document.getElementById('cloudStatusText');
+      dot.className = online ? 'dot cloud' : 'dot offline';
+      label.textContent = text;
+    }
+
+    function initCloudFromSavedConfig() {
+      const saved = getSavedCloudConfig();
+      if (!saved || !saved.config) {
+        setCloudStatus(false, 'Nuvem: Somente Local');
+        return;
+      }
+      connectFirebase(saved.config, saved.roomId || DEFAULT_ROOM_ID);
+    }
+
+    function connectFirebase(configObj, roomId) {
+      if (typeof firebase === 'undefined') {
+        setCloudStatus(false, 'Sem internet (modo backup local)');
+        return;
+      }
+      try {
+        if (unsubscribeCloud) {
+          unsubscribeCloud();
+          unsubscribeCloud = null;
+        }
+        let app;
+        if (firebase.apps.length) {
+          app = firebase.app();
+        } else {
+          app = firebase.initializeApp(configObj);
+        }
+        db = firebase.firestore(app);
+        setCloudStatus(true, `Conectando nuvem (${roomId})...`);
+
+        const docRef = db.collection('mapas_enfermagem').doc(roomId);
+        unsubscribeCloud = docRef.onSnapshot(doc => {
+          if (doc.exists) {
+            const remote = doc.data();
+            if (remote && remote.meta && (!state.meta.updatedAt || remote.meta.updatedAt > state.meta.updatedAt)) {
+              isApplyingRemote = true;
+              state = {
+                meta: remote.meta || state.meta,
+                patients: Array.isArray(remote.patients) ? remote.patients : [],
+                history: Array.isArray(remote.history) ? remote.history : []
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              document.getElementById('mapDate').value = state.meta.date || getTodayISO();
+              document.getElementById('mapShift').value = state.meta.shift || 'MT';
+              updateHeaderTitle();
+              updateLocalStatus();
+              renderAll();
+              isApplyingRemote = false;
+            }
+          } else {
+            docRef.set(state);
+          }
+          setCloudStatus(true, `Nuvem sincronizada (${roomId})`);
+        }, err => {
+          console.error(err);
+          setCloudStatus(false, 'Erro na nuvem (verifique regras do Firestore)');
+        });
+      } catch (err) {
+        console.error(err);
+        setCloudStatus(false, 'Configuração Firebase inválida');
+      }
+    }
+
+    function openCloudModal() {
+      const saved = getSavedCloudConfig();
+      document.getElementById('cfgRoomId').value = saved?.roomId || DEFAULT_ROOM_ID;
+      document.getElementById('cfgFirebaseJson').value = saved?.config ? JSON.stringify(saved.config, null, 2) : '';
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    function saveCloudConfig() {
+      const roomId = (document.getElementById('cfgRoomId').value || DEFAULT_ROOM_ID).trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+      const rawJson = document.getElementById('cfgFirebaseJson').value.trim();
+      if (!rawJson) {
+        showToast('Cole o JSON do firebaseConfig.');
+        return;
+      }
+      try {
+        // Permite colar mesmo se tiver chaves sem aspas no formato JS ou JSON válido
+        const cleaned = rawJson
+          .replace(/const\s+\w+\s*=\s*/, '')
+          .replace(/;+\s*$/, '')
+          .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+          .replace(/'/g, '"');
+        const configObj = JSON.parse(cleaned);
+        if (!configObj.apiKey || !configObj.projectId) {
+          throw new Error('Faltam apiKey ou projectId');
+        }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ roomId, config: configObj }));
+        connectFirebase(configObj, roomId);
+        closeModal('cloudModal');
+        showToast('Nuvem conectada com sucesso.');
+      } catch (e) {
+        showToast('JSON do Firebase inválido. Verifique o bloco copiado.');
+      }
+    }
+
+    function disconnectCloud() {
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      db = null;
+      localStorage.removeItem(CLOUD_CFG_KEY);
+      setCloudStatus(false, 'Nuvem: Somente Local');
+      closeModal('cloudModal');
+      showToast('Nuvem desconectada. Backup local continua ativo.');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_mapa_hmar_${state.meta.date}_${state.meta.shift}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup .json exportado.');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.patients) || !Array.isArray(parsed.history)) {
+            throw new Error('Formato inválido');
+          }
+          state = parsed;
+          document.getElementById('mapDate').value = state.meta?.date || getTodayISO();
+          document.getElementById('mapShift').value = state.meta?.shift || 'MT';
+          persistState();
+          updateHeaderTitle();
+          renderAll();
+          closeModal('cloudModal');
+          showToast('Backup restaurado com sucesso.');
+        } catch (err) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // PATIENT MODAL & FORM LOGIC
+    // =========================================================
+    function openPatientModal(patientId = null) {
+      document.getElementById('editPatientId').value = patientId || '';
+      formExams = [];
+
+      if (patientId) {
+        const p = state.patients.find(x => x.id === patientId);
+        if (!p) return;
+        document.getElementById('patientModalTitle').textContent = 'Editar Paciente';
+        document.getElementById('fNome').value = p.nome || '';
+        document.getElementById('fAtendimento').value = p.atendimento || '';
+        document.getElementById('fDn').value = p.dn || '';
+        document.getElementById('fIdade').value = p.idade || calculateAge(p.dn);
+
+        const stdSpecs = ['Clínica Médica', 'Cirurgia', 'Ortopedia', 'Cardiologia', 'Neurologia', 'Urologia'];
+        if (stdSpecs.includes(p.especialidade)) {
+          document.getElementById('fEspecialidade').value = p.especialidade;
+          document.getElementById('fEspecialidadeOutro').value = '';
+        } else {
+          document.getElementById('fEspecialidade').value = 'Outros';
+          document.getElementById('fEspecialidadeOutro').value = p.especialidade || '';
+        }
+        toggleOtherSpec();
+
+        document.getElementById('fQueixa').value = p.queixa || '';
+        document.getElementById('fDispositivo').value = p.dispositivo || '';
+        document.getElementById('fAtb').value = p.atb || '';
+        document.getElementById('fAlergias').value = p.alergias || '';
+        document.getElementById('fComorbidades').value = p.comorbidades || '';
+        formExams = Array.isArray(p.exames) ? JSON.parse(JSON.stringify(p.exames)) : [];
+        document.getElementById('fDietaTipo').value = p.dietaTipo || 'Geral';
+        document.getElementById('fDietaStatus').value = p.dietaStatus || 'LIBERADA';
+        document.getElementById('fPerfil').value = p.perfil || 'OBSERVACAO';
+        document.getElementById('fLeitoTipo').value = p.leitoTipo || 'Observação';
+        document.getElementById('fLeitoLiberado').value = p.leitoLiberado || 'NÃO';
+        document.getElementById('fLeitoNumero').value = p.leitoNumero || '';
+        document.getElementById('fPendencias').value = p.pendencias || '';
+      } else {
+        document.getElementById('patientModalTitle').textContent = 'Novo Paciente';
+        ['fNome','fAtendimento','fDn','fIdade','fEspecialidadeOutro','fQueixa','fDispositivo','fAtb','fAlergias','fComorbidades','fLeitoNumero','fPendencias']
+          .forEach(id => document.getElementById(id).value = '');
+        document.getElementById('fEspecialidade').value = 'Clínica Médica';
+        toggleOtherSpec();
+        document.getElementById('fDietaTipo').value = 'Geral';
+        document.getElementById('fDietaStatus').value = 'LIBERADA';
+        document.getElementById('fPerfil').value = 'OBSERVACAO';
+        document.getElementById('fLeitoTipo').value = 'Observação';
+        document.getElementById('fLeitoLiberado').value = 'NÃO';
+      }
+
+      updateExamBuilderFields();
+      renderFormExams();
+      document.getElementById('patientModal').classList.add('open');
+      setTimeout(() => document.getElementById('fNome').focus(), 100);
+    }
+
+    function updateAgePreview() {
+      const dn = document.getElementById('fDn').value;
+      document.getElementById('fIdade').value = calculateAge(dn);
+    }
+
+    function toggleOtherSpec() {
+      const val = document.getElementById('fEspecialidade').value;
+      document.getElementById('otherSpecWrap').style.display = val === 'Outros' ? 'flex' : 'none';
+    }
+
+    function appendText(fieldId, text) {
+      const el = document.getElementById(fieldId);
+      const cur = el.value.trim();
+      if (!cur || cur === 'NEGA' || cur === 'SEM ATB' || cur === 'SEM PENDÊNCIAS') {
+        el.value = text;
+      } else if (!cur.toUpperCase().includes(text.toUpperCase())) {
+        el.value = `${cur}, ${text}`;
+      }
+    }
+
+    function updateExamBuilderFields() {
+      const type = document.getElementById('exType').value;
+      const contrastEl = document.getElementById('exContrast');
+      const needsContrast = ['TC ABD', 'TC TÓRAX', 'TC CRÂNIO', 'ANGIOTC', 'RM'].includes(type);
+      contrastEl.style.display = needsContrast ? 'inline-block' : 'none';
+
+      const detailEl = document.getElementById('exDetail');
+      if (type === 'USG') detailEl.placeholder = 'Obrigatório: USG de quê? (Ex: Abdome total, Doppler MMII)';
+      else if (type === 'RM') detailEl.placeholder = 'Região da RM (Ex: Crânio, Coluna Lombar)';
+      else if (type === 'OUTRO') detailEl.placeholder = 'Nome do exame';
+      else detailEl.placeholder = 'Detalhe opcional';
+    }
+
+    function addExamToForm() {
+      const type = document.getElementById('exType').value;
+      const needsContrast = ['TC ABD', 'TC TÓRAX', 'TC CRÂNIO', 'ANGIOTC', 'RM'].includes(type);
+      const contrast = needsContrast ? document.getElementById('exContrast').value : '';
+      const detail = document.getElementById('exDetail').value.trim();
+      const status = document.getElementById('exStatus').value;
+
+      if ((type === 'USG' || type === 'OUTRO') && !detail) {
+        showToast(`Informe o detalhe do exame (${type}).`);
+        document.getElementById('exDetail').focus();
+        return;
+      }
+
+      let label = type === 'OUTRO' ? detail.toUpperCase() : type;
+      if (type !== 'OUTRO' && detail) label += ` (${detail})`;
+      if (contrast) label += ` ${contrast}`;
+
+      formExams.push({ id: 'ex_' + Date.now() + Math.random().toString(36).slice(2,6), label, status });
+      document.getElementById('exDetail').value = '';
+      renderFormExams();
+    }
+
+    function quickAddExam(type, contrast, status) {
+      const label = contrast ? `${type} ${contrast}` : type;
+      formExams.push({ id: 'ex_' + Date.now() + Math.random().toString(36).slice(2,6), label, status });
+      renderFormExams();
+    }
+
+    function toggleFormExamStatus(index) {
+      formExams[index].status = formExams[index].status === 'pendente' ? 'realizado' : 'pendente';
+      renderFormExams();
+    }
+
+    function removeFormExam(index) {
+      formExams.splice(index, 1);
+      renderFormExams();
+    }
+
+    function renderFormExams() {
+      const wrap = document.getElementById('formExamList');
+      if (!formExams.length) {
+        wrap.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">Nenhum exame adicionado ainda.</span>';
+        return;
+      }
+      wrap.innerHTML = formExams.map((ex, i) => `
+        <span class="exam-edit-item">
+          <span class="exam-chip ${ex.status}" style="margin:0;" onclick="toggleFormExamStatus(${i})" title="Clique para alternar Pendente/Realizado">
+            ${ex.status === 'realizado' ? '[OK]' : '[PEND]'} ${escapeHtml(ex.label)}
+          </span>
+          <button type="button" onclick="removeFormExam(${i})" title="Remover">x</button>
+        </span>
+      `).join('');
+    }
+
+    function savePatient() {
+      const nome = document.getElementById('fNome').value.trim().toUpperCase();
+      const atendimento = document.getElementById('fAtendimento').value.trim();
+      if (!nome) {
+        showToast('Informe o nome do paciente.');
+        document.getElementById('fNome').focus();
+        return;
+      }
+
+      const specSel = document.getElementById('fEspecialidade').value;
+      const especialidade = specSel === 'Outros'
+        ? (document.getElementById('fEspecialidadeOutro').value.trim() || 'Outros')
+        : specSel;
+
+      const dn = document.getElementById('fDn').value;
+      const id = document.getElementById('editPatientId').value;
+
+      const payload = {
+        id: id || ('pac_' + Date.now()),
+        nome,
+        atendimento: atendimento || '—',
+        dn,
+        idade: calculateAge(dn),
+        especialidade,
+        queixa: document.getElementById('fQueixa').value.trim(),
+        dispositivo: document.getElementById('fDispositivo').value.trim(),
+        atb: document.getElementById('fAtb').value.trim(),
+        alergias: document.getElementById('fAlergias').value.trim().toUpperCase(),
+        comorbidades: document.getElementById('fComorbidades').value.trim(),
+        exames: formExams,
+        dietaTipo: document.getElementById('fDietaTipo').value,
+        dietaStatus: document.getElementById('fDietaStatus').value,
+        perfil: document.getElementById('fPerfil').value,
+        leitoTipo: document.getElementById('fLeitoTipo').value,
+        leitoLiberado: document.getElementById('fLeitoLiberado').value,
+        leitoNumero: document.getElementById('fLeitoNumero').value.trim().toUpperCase(),
+        pendencias: document.getElementById('fPendencias').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (id) {
+        const idx = state.patients.findIndex(x => x.id === id);
+        if (idx >= 0) state.patients[idx] = payload;
+      } else {
+        state.patients.push(payload);
+      }
+
+      persistState();
+      renderAll();
+      closeModal('patientModal');
+      showToast(id ? 'Paciente atualizado.' : 'Paciente adicionado ao mapa.');
+    }
+
+    function deletePatient(id) {
+      const p = state.patients.find(x => x.id === id);
+      if (!p) return;
+      if (!confirm(`Remover ${p.nome} definitivamente do mapa ativo?`)) return;
+      state.patients = state.patients.filter(x => x.id !== id);
+      persistState();
+      renderAll();
+      showToast('Paciente removido.');
+    }
+
+    // Quick inline toggles on the table/cards
+    function toggleExamInline(patientId, examId) {
+      const p = state.patients.find(x => x.id === patientId);
+      if (!p || !Array.isArray(p.exames)) return;
+      const ex = p.exames.find(e => e.id === examId);
+      if (!ex) return;
+      ex.status = ex.status === 'pendente' ? 'realizado' : 'pendente';
+      persistState();
+      renderAll();
+    }
+
+    function toggleDietInline(patientId) {
+      const p = state.patients.find(x => x.id === patientId);
+      if (!p) return;
+      p.dietaStatus = p.dietaStatus === 'LIBERADA' ? 'NÃO LIBERADA' : 'LIBERADA';
+      persistState();
+      renderAll();
+    }
+
+    function toggleBedInline(patientId) {
+      const p = state.patients.find(x => x.id === patientId);
+      if (!p) return;
+      p.leitoLiberado = p.leitoLiberado === 'SIM' ? 'NÃO' : 'SIM';
+      persistState();
+      renderAll();
+    }
+
+    // =========================================================
+    // TRANSFER & HISTORY LOGIC
+    // =========================================================
+    function openTransferModal(patientId) {
+      const p = state.patients.find(x => x.id === patientId);
+      if (!p) return;
+      document.getElementById('transferMode').value = 'new';
+      document.getElementById('transferRecordId').value = patientId;
+      document.getElementById('transferModalTitle').textContent = 'Transferir Paciente (Sair do Mapa)';
+      document.getElementById('transferPatientLabel').textContent = `${p.nome} | Atend: ${p.atendimento}`;
+      document.getElementById('tDestino').value = p.perfil === 'UTI' ? 'UTI' : 'APARTAMENTO';
+      document.getElementById('tLeitoDestino').value = p.leitoNumero || '';
+      document.getElementById('tHoraSolicitacao').value = '';
+      document.getElementById('tHoraAutorizacao').value = '';
+      document.getElementById('tHoraLiberacao').value = '';
+      document.getElementById('tHoraTransferencia').value = getNowDateTimeLocal();
+      document.getElementById('tObs').value = '';
+      document.getElementById('transferModal').classList.add('open');
+    }
+
+    function editHistoryRecord(historyId) {
+      const h = state.history.find(x => x.historyId === historyId);
+      if (!h) return;
+      document.getElementById('transferMode').value = 'edit';
+      document.getElementById('transferRecordId').value = historyId;
+      document.getElementById('transferModalTitle').textContent = 'Editar Horários da Transferência';
+      document.getElementById('transferPatientLabel').textContent = `${h.patient.nome} | Atend: ${h.patient.atendimento}`;
+      document.getElementById('tDestino').value = h.destino || 'APARTAMENTO';
+      document.getElementById('tLeitoDestino').value = h.leitoDestino || '';
+      document.getElementById('tHoraSolicitacao').value = h.horaSolicitacao || '';
+      document.getElementById('tHoraAutorizacao').value = h.horaAutorizacao || '';
+      document.getElementById('tHoraLiberacao').value = h.horaLiberacao || '';
+      document.getElementById('tHoraTransferencia').value = h.horaTransferencia || '';
+      document.getElementById('tObs').value = h.observacoes || '';
+      document.getElementById('transferModal').classList.add('open');
+    }
+
+    function confirmTransfer() {
+      const mode = document.getElementById('transferMode').value;
+      const recId = document.getElementById('transferRecordId').value;
+      const destino = document.getElementById('tDestino').value;
+      const leitoDestino = document.getElementById('tLeitoDestino').value.trim().toUpperCase();
+      const horaSolicitacao = document.getElementById('tHoraSolicitacao').value;
+      const horaAutorizacao = document.getElementById('tHoraAutorizacao').value;
+      const horaLiberacao = document.getElementById('tHoraLiberacao').value;
+      const horaTransferencia = document.getElementById('tHoraTransferencia').value || getNowDateTimeLocal();
+      const observacoes = document.getElementById('tObs').value.trim();
+
+      if (mode === 'new') {
+        const idx = state.patients.findIndex(x => x.id === recId);
+        if (idx < 0) return;
+        const [patient] = state.patients.splice(idx, 1);
+        state.history.unshift({
+          historyId: 'hist_' + Date.now(),
+          patient,
+          destino,
+          leitoDestino,
+          horaSolicitacao,
+          horaAutorizacao,
+          horaLiberacao,
+          horaTransferencia,
+          observacoes,
+          plantaoData: state.meta.date,
+          plantaoTurno: state.meta.shift
+        });
+        showToast(`${patient.nome} transferido para ${destino} e movido ao Histórico.`);
+      } else {
+        const h = state.history.find(x => x.historyId === recId);
+        if (!h) return;
+        h.destino = destino;
+        h.leitoDestino = leitoDestino;
+        h.horaSolicitacao = horaSolicitacao;
+        h.horaAutorizacao = horaAutorizacao;
+        h.horaLiberacao = horaLiberacao;
+        h.horaTransferencia = horaTransferencia;
+        h.observacoes = observacoes;
+        showToast('Horários do histórico atualizados.');
+      }
+
+      persistState();
+      renderAll();
+      closeModal('transferModal');
+    }
+
+    function restoreFromHistory(historyId) {
+      const idx = state.history.findIndex(x => x.historyId === historyId);
+      if (idx < 0) return;
+      const h = state.history[idx];
+      if (!confirm(`Restaurar ${h.patient.nome} de volta para o Mapa Ativo?`)) return;
+      state.history.splice(idx, 1);
+      state.patients.push(h.patient);
+      persistState();
+      renderAll();
+      showToast('Paciente restaurado ao Mapa Ativo.');
+    }
+
+    function deleteHistory(historyId) {
+      const h = state.history.find(x => x.historyId === historyId);
+      if (!h) return;
+      if (!confirm(`Excluir permanentemente o registro de ${h.patient.nome} do histórico?`)) return;
+      state.history = state.history.filter(x => x.historyId !== historyId);
+      persistState();
+      renderAll();
+      showToast('Registro excluído do histórico.');
+    }
+
+    function calcElapsed(startDt, endDt) {
+      if (!startDt || !endDt) return '';
+      const a = new Date(startDt);
+      const b = new Date(endDt);
+      const diffMin = Math.round((b - a) / 60000);
+      if (isNaN(diffMin) || diffMin < 0) return '';
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      return h > 0 ? `${h}h ${m}min` : `${m}min`;
+    }
+
+    // =========================================================
+    // RENDERING
+    // =========================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabActive').classList.toggle('active', tab === 'active');
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('activeSection').style.display = tab === 'active' ? 'block' : 'none';
+      document.getElementById('historySection').style.display = tab === 'history' ? 'block' : 'none';
+      renderAll();
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll('.chip-filter').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAll();
+    }
+
+    function getFilteredPatients() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      return state.patients.filter(p => {
+        if (currentFilter === 'OBSERVACAO' && p.perfil !== 'OBSERVACAO') return false;
+        if (currentFilter === 'APARTAMENTO' && p.perfil !== 'APARTAMENTO') return false;
+        if (currentFilter === 'UTI' && p.perfil !== 'UTI') return false;
+        if (currentFilter === 'PENDENCIAS') {
+          const hasPend = p.pendencias && p.pendencias.toUpperCase() !== 'SEM PENDÊNCIAS';
+          const hasExPend = (p.exames || []).some(e => e.status === 'pendente');
+          if (!hasPend && !hasExPend) return false;
+        }
+        if (!q) return true;
+        const hay = [
+          p.nome, p.atendimento, p.especialidade, p.queixa, p.dispositivo,
+          p.atb, p.alergias, p.comorbidades, p.leitoNumero, p.pendencias,
+          ...(p.exames || []).map(e => e.label)
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function getFilteredHistory() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      return state.history.filter(h => {
+        if (!q) return true;
+        const p = h.patient || {};
+        const hay = [p.nome, p.atendimento, p.especialidade, h.destino, h.leitoDestino, h.observacoes].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderKPIs() {
+      const total = state.patients.length;
+      const obs = state.patients.filter(p => p.perfil === 'OBSERVACAO').length;
+      const apto = state.patients.filter(p => p.perfil === 'APARTAMENTO').length;
+      const uti = state.patients.filter(p => p.perfil === 'UTI').length;
+      const transf = state.history.length;
+
+      document.getElementById('countActive').textContent = total;
+      document.getElementById('countHistory').textContent = transf;
+      document.getElementById('kpiStrip').innerHTML = `
+        <div class="kpi-pill"><span>Observação:</span><strong>${obs}</strong></div>
+        <div class="kpi-pill"><span>Intern. Apto:</span><strong>${apto}</strong></div>
+        <div class="kpi-pill"><span>Intern. UTI:</span><strong>${uti}</strong></div>
+        <div class="kpi-pill"><span>Transferidos:</span><strong>${transf}</strong></div>
+      `;
+    }
+
+    function perfilBadge(perfil) {
+      if (perfil === 'UTI') return '<span class="badge badge-red">INTERNAÇÃO UTI</span>';
+      if (perfil === 'APARTAMENTO') return '<span class="badge badge-purple">INTERNAÇÃO APTO</span>';
+      return '<span class="badge badge-blue">OBSERVAÇÃO</span>';
+    }
+
+    function renderAllergyHtml(alergias) {
+      if (!alergias || alergias === 'NEGA' || alergias === 'NÃO') {
+        return '<div class="meta-line"><strong>Alergias:</strong> NEGA</div>';
+      }
+      return `<div class="allergy-alert">ALERGIA: ${escapeHtml(alergias)}</div>`;
+    }
+
+    function renderExamsHtml(p) {
+      if (!p.exames || !p.exames.length) return '<span class="meta-line">—</span>';
+      return p.exames.map(ex => `
+        <span class="exam-chip ${ex.status}" onclick="toggleExamInline('${p.id}','${ex.id}')" title="Clique para alternar Pendente / Realizado">
+          ${ex.status === 'realizado' ? '[OK]' : '[PEND]'} ${escapeHtml(ex.label)}
+        </span>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+
+      // ACTIVE PATIENTS
+      const list = getFilteredPatients();
+      const tbody = document.getElementById('activeTableBody');
+      const cards = document.getElementById('activeCards');
+      const empty = document.getElementById('activeEmpty');
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        tbody.innerHTML = list.map(p => {
+          const dietBadgeClass = p.dietaStatus === 'LIBERADA' ? 'badge-green' : 'badge-amber';
+          const bedBadgeClass = p.leitoLiberado === 'SIM' ? 'badge-green' : 'badge-amber';
+          return `
+            <tr>
+              <td>
+                <div class="patient-name">${escapeHtml(p.nome)}</div>
+                <div class="meta-line"><strong>Atend:</strong> ${escapeHtml(p.atendimento)}</div>
+                <div class="meta-line"><strong>DN:</strong> ${formatDateBR(p.dn)} ${p.idade ? `(${escapeHtml(p.idade)})` : ''}</div>
+              </td>
+              <td>
+                <div><span class="badge badge-neutral">${escapeHtml(p.especialidade || '—')}</span></div>
+                <div style="margin-top:5px;">${escapeHtml(p.queixa || '—')}</div>
+              </td>
+              <td>
+                <div><strong>Disp:</strong> ${escapeHtml(p.dispositivo || '—')}</div>
+                <div style="margin-top:5px;"><strong>ATB:</strong> ${escapeHtml(p.atb || '—')}</div>
+              </td>
+              <td>
+                ${renderAllergyHtml(p.alergias)}
+                <div class="meta-line" style="margin-top:3px;"><strong>Comorb:</strong> ${escapeHtml(p.comorbidades || '—')}</div>
+              </td>
+              <td>${renderExamsHtml(p)}</td>
+              <td>
+                <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(p.dietaTipo || '—')}</div>
+                <span class="badge ${dietBadgeClass} clickable-toggle" onclick="toggleDietInline('${p.id}')" title="Clique para alternar">
+                  ${escapeHtml(p.dietaStatus || 'NÃO LIBERADA')}
+                </span>
+              </td>
+              <td>
+                <div style="margin-bottom:5px;">${perfilBadge(p.perfil)}</div>
+                <div class="meta-line"><strong>Tipo:</strong> ${escapeHtml(p.leitoTipo || '—')}</div>
+                <div style="margin-top:4px;">
+                  <span class="badge ${bedBadgeClass} clickable-toggle" onclick="toggleBedInline('${p.id}')" title="Clique para alternar liberação">
+                    ${p.leitoLiberado === 'SIM' ? 'LIBERADO' : 'AGUARDANDO'}${p.leitoNumero ? ': ' + escapeHtml(p.leitoNumero) : ''}
+                  </span>
+                </div>
+              </td>
+              <td>${escapeHtml(p.pendencias || '—')}</td>
+              <td class="print-hide-col">
+                <div class="cell-actions">
+                  <button class="btn btn-xs" onclick="openPatientModal('${p.id}')">Editar</button>
+                  <button class="btn btn-xs btn-success" onclick="openTransferModal('${p.id}')">Transferir</button>
+                  <button class="btn btn-xs btn-danger" onclick="deletePatient('${p.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        cards.innerHTML = list.map(p => {
+          const dietBadgeClass = p.dietaStatus === 'LIBERADA' ? 'badge-green' : 'badge-amber';
+          const bedBadgeClass = p.leitoLiberado === 'SIM' ? 'badge-green' : 'badge-amber';
+          return `
+            <article class="p-card">
+              <div class="p-card-header">
+                <div>
+                  <div class="patient-name">${escapeHtml(p.nome)}</div>
+                  <div class="meta-line">Atend: <strong>${escapeHtml(p.atendimento)}</strong> | DN: ${formatDateBR(p.dn)} ${p.idade ? `(${escapeHtml(p.idade)})` : ''}</div>
+                </div>
+                <div>${perfilBadge(p.perfil)}</div>
+              </div>
+
+              <div class="p-card-grid">
+                <div class="p-field">
+                  <div class="p-label">Especialidade</div>
+                  <div class="p-value">${escapeHtml(p.especialidade || '—')}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">Leito (${escapeHtml(p.leitoTipo || '—')})</div>
+                  <div class="p-value">
+                    <span class="badge ${bedBadgeClass} clickable-toggle" onclick="toggleBedInline('${p.id}')">
+                      ${p.leitoLiberado === 'SIM' ? 'LIBERADO' : 'AGUARDANDO'}${p.leitoNumero ? ': ' + escapeHtml(p.leitoNumero) : ''}
+                    </span>
+                  </div>
+                </div>
+                <div class="p-field full">
+                  <div class="p-label">Queixa Principal</div>
+                  <div class="p-value">${escapeHtml(p.queixa || '—')}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">Dispositivos</div>
+                  <div class="p-value">${escapeHtml(p.dispositivo || '—')}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">ATB</div>
+                  <div class="p-value">${escapeHtml(p.atb || '—')}</div>
+                </div>
+                <div class="p-field full">
+                  <div class="p-label">Alergias e Comorbidades</div>
+                  <div class="p-value">
+                    ${renderAllergyHtml(p.alergias)}
+                    <div class="meta-line" style="margin-top:3px;"><strong>Comorbidades:</strong> ${escapeHtml(p.comorbidades || '—')}</div>
+                  </div>
+                </div>
+                <div class="p-field full">
+                  <div class="p-label">Exames (Toque para marcar Realizado/Pendente)</div>
+                  <div class="p-value">${renderExamsHtml(p)}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">Dieta</div>
+                  <div class="p-value">
+                    ${escapeHtml(p.dietaTipo || '—')}
+                    <div style="margin-top:4px;">
+                      <span class="badge ${dietBadgeClass} clickable-toggle" onclick="toggleDietInline('${p.id}')">${escapeHtml(p.dietaStatus || 'NÃO LIBERADA')}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">Pendências</div>
+                  <div class="p-value">${escapeHtml(p.pendencias || '—')}</div>
+                </div>
+              </div>
+
+              <div class="p-card-footer">
+                <button class="btn btn-sm" onclick="openPatientModal('${p.id}')">Editar</button>
+                <button class="btn btn-sm btn-success" onclick="openTransferModal('${p.id}')">Transferir</button>
+                <button class="btn btn-sm btn-danger" onclick="deletePatient('${p.id}')">Excluir</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // TRANSFER HISTORY
+      const hList = getFilteredHistory();
+      const hTbody = document.getElementById('historyTableBody');
+      const hCards = document.getElementById('historyCards');
+      const hEmpty = document.getElementById('historyEmpty');
+
+      if (!hList.length) {
+        hTbody.innerHTML = '';
+        hCards.innerHTML = '';
+        hEmpty.style.display = 'block';
+      } else {
+        hEmpty.style.display = 'none';
+        hTbody.innerHTML = hList.map(h => {
+          const p = h.patient || {};
+          const totalWait = calcElapsed(h.horaSolicitacao, h.horaTransferencia);
+          return `
+            <tr>
+              <td>
+                <div class="patient-name">${escapeHtml(p.nome || '—')}</div>
+                <div class="meta-line"><strong>Atend:</strong> ${escapeHtml(p.atendimento || '—')}</div>
+                <div class="meta-line"><strong>DN:</strong> ${formatDateBR(p.dn)} ${p.idade ? `(${escapeHtml(p.idade)})` : ''}</div>
+              </td>
+              <td>
+                <div><span class="badge badge-neutral">${escapeHtml(p.especialidade || '—')}</span></div>
+                <div style="margin-top:4px;">${escapeHtml(p.queixa || '—')}</div>
+              </td>
+              <td>
+                <span class="badge ${h.destino === 'UTI' ? 'badge-red' : 'badge-purple'}">${escapeHtml(h.destino || '—')}</span>
+                <div class="meta-line" style="margin-top:4px;"><strong>Leito:</strong> ${escapeHtml(h.leitoDestino || '—')}</div>
+              </td>
+              <td>${formatDateTimeBR(h.horaSolicitacao)}</td>
+              <td>${formatDateTimeBR(h.horaAutorizacao)}</td>
+              <td>${formatDateTimeBR(h.horaLiberacao)}</td>
+              <td>
+                <strong>${formatDateTimeBR(h.horaTransferencia)}</strong>
+                ${totalWait ? `<div class="meta-line">Tempo total: ${totalWait}</div>` : ''}
+              </td>
+              <td>
+                <div class="meta-line"><strong>Disp:</strong> ${escapeHtml(p.dispositivo || '—')} | <strong>ATB:</strong> ${escapeHtml(p.atb || '—')}</div>
+                <div style="margin-top:4px;">${escapeHtml(h.observacoes || '—')}</div>
+              </td>
+              <td class="print-hide-col">
+                <div class="cell-actions">
+                  <button class="btn btn-xs" onclick="editHistoryRecord('${h.historyId}')">Editar Horários</button>
+                  <button class="btn btn-xs btn-warning" onclick="restoreFromHistory('${h.historyId}')">Restaurar</button>
+                  <button class="btn btn-xs btn-danger" onclick="deleteHistory('${h.historyId}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        hCards.innerHTML = hList.map(h => {
+          const p = h.patient || {};
+          const totalWait = calcElapsed(h.horaSolicitacao, h.horaTransferencia);
+          return `
+            <article class="p-card">
+              <div class="p-card-header">
+                <div>
+                  <div class="patient-name">${escapeHtml(p.nome || '—')}</div>
+                  <div class="meta-line">Atend: ${escapeHtml(p.atendimento || '—')} | ${escapeHtml(p.especialidade || '—')}</div>
+                </div>
+                <span class="badge ${h.destino === 'UTI' ? 'badge-red' : 'badge-purple'}">${escapeHtml(h.destino)} ${h.leitoDestino ? '- ' + escapeHtml(h.leitoDestino) : ''}</span>
+              </div>
+              <div class="p-card-grid">
+                <div class="p-field">
+                  <div class="p-label">1. Solicitação Internamento</div>
+                  <div class="p-value">${formatDateTimeBR(h.horaSolicitacao)}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">2. Autorização</div>
+                  <div class="p-value">${formatDateTimeBR(h.horaAutorizacao)}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">3. Liberação do Leito</div>
+                  <div class="p-value">${formatDateTimeBR(h.horaLiberacao)}</div>
+                </div>
+                <div class="p-field">
+                  <div class="p-label">4. Transferência</div>
+                  <div class="p-value"><strong>${formatDateTimeBR(h.horaTransferencia)}</strong> ${totalWait ? `(${totalWait})` : ''}</div>
+                </div>
+                <div class="p-field full">
+                  <div class="p-label">Observações</div>
+                  <div class="p-value">${escapeHtml(h.observacoes || '—')}</div>
+                </div>
+              </div>
+              <div class="p-card-footer">
+                <button class="btn btn-sm" onclick="editHistoryRecord('${h.historyId}')">Editar Horários</button>
+                <button class="btn btn-sm btn-warning" onclick="restoreFromHistory('${h.historyId}')">Restaurar ao Mapa</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteHistory('${h.historyId}')">Excluir</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================
+    // PRINT & UTILITIES
+    // =========================================================
+    function printCurrentView() {
+      const formattedDate = formatDateBR(state.meta.date);
+      const shift = state.meta.shift || 'MT';
+      const titleSuffix = currentTab === 'history' ? ' - HISTÓRICO DE TRANSFERÊNCIAS' : '';
+      document.getElementById('printTitle').textContent = `MAPA DE ENFERMAGEM HMAR ${formattedDate} ${shift}${titleSuffix}`;
+      document.getElementById('printMeta').textContent = `Impresso em ${new Date().toLocaleString('pt-BR')} | Total: ${currentTab === 'history' ? state.history.length : state.patients.length} paciente(s)`;
+      window.print();
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-mode');
+      localStorage.setItem(THEME_KEY, isLight ? 'light' : 'dark');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // Close modals on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>
