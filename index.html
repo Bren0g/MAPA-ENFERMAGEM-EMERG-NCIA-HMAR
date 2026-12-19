@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Passagem de Plantão | Observação Adulto</title>
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #162032;
+      --bg-card-hover: #1c2940;
+      --bg-input: #0f172a;
+      --border: #24324a;
+      --border-strong: #33486b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --gold: #d4a853;
+      --gold-soft: rgba(212, 168, 83, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.15);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --border: #dbe3ee;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --gold: #b48327;
+      --gold-soft: rgba(180, 131, 39, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --purple: #7e22ce;
+      --purple-soft: rgba(126, 34, 206, 0.1);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #1e3a8a);
+      border: 1px solid rgba(212, 168, 83, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      padding: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Shift Bar & Stats */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      align-items: center;
+    }
+
+    .shift-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .shift-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 140px;
+      flex: 1 1 160px;
+    }
+
+    .shift-field label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .shift-field input,
+    .shift-field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text-primary);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .shift-field input:focus,
+    .shift-field select:focus {
+      border-color: var(--accent);
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-pill strong {
+      color: var(--text-primary);
+      font-size: 0.88rem;
+    }
+
+    /* Search & Filter */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 9px 12px 9px 34px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Physical Map Layout */
+    .map-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .map-canvas {
+      min-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bed-grid-main {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .bed-section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .bed-section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .bed-grid-special {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    /* Bed Card */
+    .bed-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bed-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--border-strong);
+    }
+
+    .bed-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .bed-card.occupied::before {
+      background: var(--accent);
+    }
+
+    .bed-card.special-avc::before {
+      background: var(--purple);
+    }
+
+    .bed-card.special-dt::before {
+      background: var(--warning);
+    }
+
+    .bed-card.special-iso::before {
+      background: var(--gold);
+    }
+
+    .bed-card.special-vermelha::before {
+      background: var(--danger);
+    }
+
+    .bed-card.occupied.special-vermelha {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .bed-card.dimmed {
+      opacity: 0.28;
+    }
+
+    .bed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bed-number {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bed-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-avc { background: var(--purple-soft); color: var(--purple); }
+    .tag-dt { background: var(--warning-soft); color: var(--warning); }
+    .tag-iso { background: var(--gold-soft); color: var(--gold); }
+    .tag-vermelha { background: var(--danger-soft); color: var(--danger); }
+
+    .status-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .status-vago {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .status-obs { background: var(--accent-soft); color: var(--accent); }
+    .status-leito { background: var(--gold-soft); color: var(--gold); }
+    .status-uti { background: var(--danger-soft); color: var(--danger); }
+    .status-alta { background: var(--success-soft); color: var(--success); }
+
+    .bed-empty-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      margin-top: 2px;
+    }
+
+    .patient-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .patient-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .patient-dx {
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .patient-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-device {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.25);
+      color: var(--accent);
+    }
+
+    .chip-alert {
+      background: var(--warning-soft);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--warning);
+    }
+
+    /* List View */
+    .list-view {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-view.active {
+      display: flex;
+    }
+
+    .map-view.hidden {
+      display: none;
+    }
+
+    .list-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .list-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Quick Device Buttons */
+    .quick-btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .quick-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quick-btn:active {
+      transform: scale(0.96);
+    }
+
+    .clear-inline {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .clear-inline:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-entry {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .history-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-surface);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 768px) {
+      .meta-strip {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .list-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .modal {
+        max-height: 95vh;
+      }
+    }
+
+    /* Print Layout (A4 Landscape) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .topbar .toolbar,
+      .controls-row,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+      .topbar {
+        position: static;
+        border-bottom: 2px solid #000;
+        padding: 4px 0 8px 0;
+        background: #fff !important;
+      }
+      .container {
+        padding: 8px 0;
+        max-width: 100%;
+      }
+      .meta-strip {
+        background: #fff !important;
+        border: 1px solid #cbd5e1;
+        padding: 8px;
+        margin-bottom: 10px;
+      }
+      .shift-field input,
+      .shift-field select {
+        border: none;
+        background: transparent;
+        color: #000;
+        padding: 0;
+        font-weight: 700;
+      }
+      .map-scroll-wrapper {
+        overflow: visible;
+      }
+      .map-canvas {
+        min-width: 0;
+        gap: 10px;
+      }
+      .bed-grid-main,
+      .bed-grid-special {
+        gap: 8px;
+      }
+      .bed-card {
+        background: #fff !important;
+        border: 1px solid #94a3b8 !important;
+        min-height: 98px;
+        padding: 8px;
+        break-inside: avoid;
+      }
+      .bed-number,
+      .patient-name,
+      .patient-dx {
+        color: #000 !important;
+      }
+      .patient-sub,
+      .chip {
+        color: #334155 !important;
+        border-color: #cbd5e1 !important;
+        background: #f8fafc !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6v12M6 12h12" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Observação Adulto</div>
+          <div class="brand-sub">Mapa de Passagem de Plantão</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Modo de visualização">
+          <button type="button" id="btnViewMap" class="active">Mapa</button>
+          <button type="button" id="btnViewList">Lista</button>
+        </div>
+
+        <button type="button" class="btn" id="btnSwapModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+          Trocar Leito
+        </button>
+
+        <button type="button" class="btn" id="btnHistoryModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Histórico
+        </button>
+
+        <button type="button" class="btn" id="btnBackupModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Backup
+        </button>
+
+        <button type="button" class="btn" id="btnPrint">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir
+        </button>
+
+        <button type="button" class="btn btn-icon" id="btnTheme" title="Alternar tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="meta-strip">
+      <div class="shift-fields">
+        <div class="shift-field">
+          <label for="shiftNurse">Enfermeiro(a) Responsável</label>
+          <input type="text" id="shiftNurse" autocomplete="off" />
+        </div>
+        <div class="shift-field" style="max-width: 170px;">
+          <label for="shiftPeriod">Plantão</label>
+          <select id="shiftPeriod">
+            <option value="Diurno (07h - 19h)">Diurno (07h - 19h)</option>
+            <option value="Intermediário (10h - 22h)">Intermediário (10h - 22h)</option>
+            <option value="Noturno (19h - 07h)">Noturno (19h - 07h)</option>
+          </select>
+        </div>
+        <div class="shift-field" style="max-width: 165px;">
+          <label for="shiftDate">Data</label>
+          <input type="date" id="shiftDate" />
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">Ocupados <strong id="statOccupied">0</strong></div>
+        <div class="stat-pill">Vagos <strong id="statEmpty">18</strong></div>
+        <div class="stat-pill">Total <strong>18</strong></div>
+      </div>
+    </section>
+
+    <section class="controls-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" aria-label="Buscar paciente ou leito" />
+      </div>
+
+      <div class="filter-pills" id="filterPills">
+        <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+        <button type="button" class="filter-pill" data-filter="occupied">Ocupados</button>
+        <button type="button" class="filter-pill" data-filter="empty">Vagos</button>
+        <button type="button" class="filter-pill" data-filter="Aguardando Leito">Ag. Leito</button>
+        <button type="button" class="filter-pill" data-filter="Aguardando UTI">Ag. UTI</button>
+      </div>
+    </section>
+
+    <!-- Map View -->
+    <section class="map-view" id="mapView">
+      <div class="map-scroll-wrapper">
+        <div class="map-canvas">
+          <div class="bed-grid-main" id="bedGridMain"></div>
+          <div class="bed-section-divider">Leitos Especiais</div>
+          <div class="bed-grid-special" id="bedGridSpecial"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- List View -->
+    <section class="list-view" id="listView"></section>
+  </main>
+
+  <!-- Patient Modal -->
+  <div class="modal-backdrop" id="patientModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="patientModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="patientModalTitle">Novo Paciente</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="closePatientModal" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="patientForm">
+        <div class="modal-body">
+          <input type="hidden" id="fieldBedId" />
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="fieldName">Nome do Paciente</label>
+              <input type="text" id="fieldName" required autocomplete="off" />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldAge">Idade</label>
+              <input type="text" id="fieldAge" autocomplete="off" />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldRecord">Prontuário / Atendimento</label>
+              <input type="text" id="fieldRecord" autocomplete="off" />
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldDiagnosis">Diagnóstico / Hipótese</label>
+              <input type="text" id="fieldDiagnosis" autocomplete="off" />
+            </div>
+
+            <div class="form-group full">
+              <div class="form-label-row">
+                <label for="fieldDevices">Dispositivos / Acessos</label>
+                <button type="button" class="clear-inline" id="btnClearDevices">Limpar</button>
+              </div>
+              <input type="text" id="fieldDevices" autocomplete="off" />
+              <div class="quick-btn-bar" id="quickDevicesBar">
+                <button type="button" class="quick-btn" data-token="AVP">AVP</button>
+                <button type="button" class="quick-btn" data-token="MSD">MSD</button>
+                <button type="button" class="quick-btn" data-token="MSE">MSE</button>
+                <button type="button" class="quick-btn" data-token="24">24</button>
+                <button type="button" class="quick-btn" data-token="22">22</button>
+                <button type="button" class="quick-btn" data-token="20">20</button>
+                <button type="button" class="quick-btn" data-token="CN">CN</button>
+                <button type="button" class="quick-btn" data-token="SVD">SVD</button>
+                <button type="button" class="quick-btn" data-token="SNG">SNG</button>
+                <button type="button" class="quick-btn" data-token="SNE">SNE</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fieldDiet">Dieta</label>
+              <input type="text" id="fieldDiet" autocomplete="off" />
+            </div>
+
+            <div class="form-group">
+              <label for="fieldStatus">Situação / Destino</label>
+              <select id="fieldStatus">
+                <option value="Observação">Observação</option>
+                <option value="Aguardando Leito">Aguardando Leito</option>
+                <option value="Aguardando UTI">Aguardando UTI</option>
+                <option value="Alta Prevista">Alta Prevista</option>
+              </select>
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldMeds">Antibióticos / Medicações</label>
+              <input type="text" id="fieldMeds" autocomplete="off" />
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldExams">Exames / Pendências</label>
+              <textarea id="fieldExams" rows="2"></textarea>
+            </div>
+
+            <div class="form-group full">
+              <label for="fieldNotes">Observações / Conduta</label>
+              <textarea id="fieldNotes" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="btnDischarge" style="display: none;">Alta / Transferência</button>
+          <div class="footer-actions">
+            <button type="button" class="btn" id="btnCancelPatient">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Swap Modal -->
+  <div class="modal-backdrop" id="swapModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="swapModalTitle">
+    <div class="modal" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="swapModalTitle">Trocar / Mover Leito</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeSwapModal" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="swapOrigin">Leito de Origem</label>
+          <select id="swapOrigin"></select>
+        </div>
+        <div class="form-group">
+          <label for="swapTarget">Leito de Destino</label>
+          <select id="swapTarget"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-actions">
+          <button type="button" class="btn" id="btnCancelSwap">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmSwap">Confirmar Troca</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="historyModalTitle">Histórico de Movimentações</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeHistoryModal" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="history-list" id="historyList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="btnClearHistory">Limpar Histórico</button>
+        <div class="footer-actions">
+          <button type="button" class="btn" id="btnCloseHistoryFooter">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-backdrop" id="backupModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="backupModalTitle">Backup e Restauração</h2>
+        <button type="button" class="btn btn-ghost btn-icon" id="closeBackupModal" aria-label="Fechar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Os dados são salvos automaticamente neste dispositivo. Você pode exportar um arquivo JSON de segurança ou restaurar um plantão salvo anteriormente.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+          <button type="button" class="btn btn-primary" id="btnExportJson">Exportar Backup (.json)</button>
+          <button type="button" class="btn" id="btnImportJsonTrigger">Importar Backup (.json)</button>
+          <input type="file" id="importJsonInput" accept="application/json" style="display: none;" />
+          <button type="button" class="btn btn-danger" id="btnClearAllBeds">Zerar Todos os Leitos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'obs_adulto_plantao_v2';
+
+    // Exact physical layout requested:
+    // Row 1: 4, 8, 12, 16
+    // Row 2: 3, 7, 11, 15
+    // Row 3: 2, 6, 10, 14
+    // Row 4: 1 (AVC), 5, 9, 13 DT
+    // Special Row: ISO, VERMELHA
+    const MAIN_BEDS = [
+      { id: '4', label: 'LEITO 4', short: '4' },
+      { id: '8', label: 'LEITO 8', short: '8' },
+      { id: '12', label: 'LEITO 12', short: '12' },
+      { id: '16', label: 'LEITO 16', short: '16' },
+
+      { id: '3', label: 'LEITO 3', short: '3' },
+      { id: '7', label: 'LEITO 7', short: '7' },
+      { id: '11', label: 'LEITO 11', short: '11' },
+      { id: '15', label: 'LEITO 15', short: '15' },
+
+      { id: '2', label: 'LEITO 2', short: '2' },
+      { id: '6', label: 'LEITO 6', short: '6' },
+      { id: '10', label: 'LEITO 10', short: '10' },
+      { id: '14', label: 'LEITO 14', short: '14' },
+
+      { id: '1', label: 'LEITO 1', short: '1 (AVC)', badge: 'AVC', specialClass: 'special-avc', tagClass: 'tag-avc' },
+      { id: '5', label: 'LEITO 5', short: '5' },
+      { id: '9', label: 'LEITO 9', short: '9' },
+      { id: '13', label: 'LEITO 13', short: '13 DT', badge: 'DT', specialClass: 'special-dt', tagClass: 'tag-dt' }
+    ];
+
+    const SPECIAL_BEDS = [
+      { id: 'ISO', label: 'ISO', short: 'ISO', badge: 'ISOLAMENTO', specialClass: 'special-iso', tagClass: 'tag-iso' },
+      { id: 'VERMELHA', label: 'VERMELHA', short: 'VERMELHA', badge: 'EMERGÊNCIA', specialClass: 'special-vermelha', tagClass: 'tag-vermelha' }
+    ];
+
+    const ALL_BEDS = [...MAIN_BEDS, ...SPECIAL_BEDS];
+
+    let state = {
+      theme: 'dark',
+      view: 'map',
+      filter: 'all',
+      search: '',
+      shift: {
+        nurse: '',
+        period: 'Intermediário (10h - 22h)',
+        date: new Date().toISOString().slice(0, 10)
+      },
+      patients: {},
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            shift: { ...state.shift, ...(parsed.shift || {}) },
+            patients: parsed.patients || {},
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {
+        console.error('Erro ao carregar dados locais:', e);
+      }
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar dados locais:', e);
+      }
+    }
+
+    function addHistory(action, details) {
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({ id: Date.now(), timestamp, action, details });
+      if (state.history.length > 120) state.history.pop();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStatusClass(status) {
+      if (status === 'Aguardando Leito') return 'status-leito';
+      if (status === 'Aguardando UTI') return 'status-uti';
+      if (status === 'Alta Prevista') return 'status-alta';
+      return 'status-obs';
+    }
+
+    function matchesFilters(bed, patient) {
+      if (state.filter === 'occupied' && !patient) return false;
+      if (state.filter === 'empty' && patient) return false;
+      if ((state.filter === 'Aguardando Leito' || state.filter === 'Aguardando UTI') && (!patient || patient.status !== state.filter)) {
+        return false;
+      }
+
+      const q = state.search.trim().toLowerCase();
+      if (!q) return true;
+
+      const haystack = [
+        bed.id,
+        bed.label,
+        bed.short,
+        patient ? patient.name : '',
+        patient ? patient.diagnosis : '',
+        patient ? patient.devices : '',
+        patient ? patient.record : '',
+        patient ? patient.exams : ''
+      ].join(' ').toLowerCase();
+
+      return haystack.includes(q);
+    }
+
+    function buildBedCard(bed) {
+      const patient = state.patients[bed.id];
+      const match = matchesFilters(bed, patient);
+      const card = document.createElement('div');
+      card.className = 'bed-card' +
+        (patient ? ' occupied' : '') +
+        (bed.specialClass ? ' ' + bed.specialClass : '') +
+        (!match ? ' dimmed' : '');
+      card.dataset.bedId = bed.id;
+
+      const badgeHtml = bed.badge ? `<span class="bed-tag ${bed.tagClass}">${bed.badge}</span>` : '';
+      const statusHtml = patient
+        ? `<span class="status-badge ${getStatusClass(patient.status)}">${escapeHtml(patient.status || 'Observação')}</span>`
+        : `<span class="status-badge status-vago">Vago</span>`;
+
+      let bodyHtml = '';
+      if (!patient) {
+        bodyHtml = `<div class="bed-empty-body">Adicionar paciente</div>`;
+      } else {
+        const subParts = [];
+        if (patient.age) subParts.push(escapeHtml(patient.age));
+        if (patient.record) subParts.push('Pront: ' + escapeHtml(patient.record));
+
+        const chips = [];
+        if (patient.devices) chips.push(`<span class="chip chip-device">${escapeHtml(patient.devices)}</span>`);
+        if (patient.diet) chips.push(`<span class="chip">Dieta: ${escapeHtml(patient.diet)}</span>`);
+        if (patient.exams) chips.push(`<span class="chip chip-alert">Pend: ${escapeHtml(patient.exams)}</span>`);
+
+        bodyHtml = `
+          <div class="patient-name" title="${escapeHtml(patient.name)}">${escapeHtml(patient.name)}</div>
+          ${subParts.length ? `<div class="patient-sub">${subParts.join(' &middot; ')}</div>` : ''}
+          ${patient.diagnosis ? `<div class="patient-dx">${escapeHtml(patient.diagnosis)}</div>` : ''}
+          ${chips.length ? `<div class="patient-chips">${chips.join('')}</div>` : ''}
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="bed-header">
+          <div class="bed-number">${escapeHtml(bed.label)} ${badgeHtml}</div>
+          ${statusHtml}
+        </div>
+        ${bodyHtml}
+      `;
+
+      card.addEventListener('click', () => openPatientModal(bed.id));
+      return card;
+    }
+
+    function render() {
+      // Shift fields
+      document.getElementById('shiftNurse').value = state.shift.nurse || '';
+      document.getElementById('shiftPeriod').value = state.shift.period || 'Intermediário (10h - 22h)';
+      document.getElementById('shiftDate').value = state.shift.date || new Date().toISOString().slice(0, 10);
+
+      // Stats
+      const occupiedCount = ALL_BEDS.filter(b => Boolean(state.patients[b.id])).length;
+      document.getElementById('statOccupied').textContent = occupiedCount;
+      document.getElementById('statEmpty').textContent = ALL_BEDS.length - occupiedCount;
+
+      // Map Grid
+      const mainGrid = document.getElementById('bedGridMain');
+      const specialGrid = document.getElementById('bedGridSpecial');
+      mainGrid.innerHTML = '';
+      specialGrid.innerHTML = '';
+
+      MAIN_BEDS.forEach(bed => mainGrid.appendChild(buildBedCard(bed)));
+      SPECIAL_BEDS.forEach(bed => specialGrid.appendChild(buildBedCard(bed)));
+
+      // List View
+      const listView = document.getElementById('listView');
+      listView.innerHTML = '';
+      const orderedForList = [...ALL_BEDS].sort((a, b) => {
+        const na = parseInt(a.id, 10);
+        const nb = parseInt(b.id, 10);
+        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+        if (!isNaN(na)) return -1;
+        if (!isNaN(nb)) return 1;
+        return a.id.localeCompare(b.id);
+      });
+
+      orderedForList.forEach(bed => {
+        const patient = state.patients[bed.id];
+        if (!matchesFilters(bed, patient)) return;
+
+        const row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML = `
+          <div>
+            <div class="bed-number">${escapeHtml(bed.short)}</div>
+            <div style="margin-top:4px;">
+              ${patient
+                ? `<span class="status-badge ${getStatusClass(patient.status)}">${escapeHtml(patient.status || 'Observação')}</span>`
+                : `<span class="status-badge status-vago">Vago</span>`}
+            </div>
+          </div>
+          <div>
+            ${patient
+              ? `<div class="patient-name">${escapeHtml(patient.name)}</div>
+                 <div class="patient-sub">${[patient.age, patient.diagnosis, patient.devices].filter(Boolean).map(escapeHtml).join(' &middot; ')}</div>`
+              : `<div style="color:var(--text-muted); font-size:0.84rem;">Leito disponível</div>`}
+          </div>
+          <div>
+            <span class="btn" style="pointer-events:none; padding:5px 10px; font-size:0.76rem;">${patient ? 'Editar' : 'Admitir'}</span>
+          </div>
+        `;
+        row.addEventListener('click', () => openPatientModal(bed.id));
+        listView.appendChild(row);
+      });
+
+      // Toggle views
+      const isMap = state.view === 'map';
+      document.getElementById('mapView').classList.toggle('hidden', !isMap);
+      document.getElementById('listView').classList.toggle('active', !isMap);
+      document.getElementById('btnViewMap').classList.toggle('active', isMap);
+      document.getElementById('btnViewList').classList.toggle('active', !isMap);
+    }
+
+    // Patient Modal Logic
+    function openPatientModal(bedId) {
+      const bed = ALL_BEDS.find(b => b.id === bedId);
+      const patient = state.patients[bedId];
+
+      document.getElementById('fieldBedId').value = bedId;
+      document.getElementById('patientModalTitle').textContent = patient
+        ? `Editar Paciente — ${bed.short}`
+        : `Novo Paciente — ${bed.short}`;
+
+      document.getElementById('fieldName').value = patient ? (patient.name || '') : '';
+      document.getElementById('fieldAge').value = patient ? (patient.age || '') : '';
+      document.getElementById('fieldRecord').value = patient ? (patient.record || '') : '';
+      document.getElementById('fieldDiagnosis').value = patient ? (patient.diagnosis || '') : '';
+      document.getElementById('fieldDevices').value = patient ? (patient.devices || '') : '';
+      document.getElementById('fieldDiet').value = patient ? (patient.diet || '') : '';
+      document.getElementById('fieldStatus').value = patient ? (patient.status || 'Observação') : 'Observação';
+      document.getElementById('fieldMeds').value = patient ? (patient.meds || '') : '';
+      document.getElementById('fieldExams').value = patient ? (patient.exams || '') : '';
+      document.getElementById('fieldNotes').value = patient ? (patient.notes || '') : '';
+
+      document.getElementById('btnDischarge').style.display = patient ? 'inline-flex' : 'none';
+      document.getElementById('patientModalBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('fieldName').focus(), 50);
+    }
+
+    function closePatientModal() {
+      document.getElementById('patientModalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('patientForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bedId = document.getElementById('fieldBedId').value;
+      const bed = ALL_BEDS.find(b => b.id === bedId);
+      const isNew = !state.patients[bedId];
+      const name = document.getElementById('fieldName').value.trim();
+      if (!name) return;
+
+      state.patients[bedId] = {
+        name,
+        age: document.getElementById('fieldAge').value.trim(),
+        record: document.getElementById('fieldRecord').value.trim(),
+        diagnosis: document.getElementById('fieldDiagnosis').value.trim(),
+        devices: document.getElementById('fieldDevices').value.trim(),
+        diet: document.getElementById('fieldDiet').value.trim(),
+        status: document.getElementById('fieldStatus').value,
+        meds: document.getElementById('fieldMeds').value.trim(),
+        exams: document.getElementById('fieldExams').value.trim(),
+        notes: document.getElementById('fieldNotes').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      addHistory(isNew ? 'Admissão' : 'Atualização', `${name.toUpperCase()} — Leito ${bed.short}`);
+      saveState();
+      render();
+      closePatientModal();
+      showToast(isNew ? 'Paciente admitido' : 'Dados atualizados');
+    });
+
+    document.getElementById('btnDischarge').addEventListener('click', () => {
+      const bedId = document.getElementById('fieldBedId').value;
+      const bed = ALL_BEDS.find(b => b.id === bedId);
+      const patient = state.patients[bedId];
+      if (!patient) return;
+
+      if (!confirm(`Confirmar alta/transferência de ${patient.name.toUpperCase()} do leito ${bed.short}?`)) return;
+
+      delete state.patients[bedId];
+      addHistory('Alta / Transferência', `${patient.name.toUpperCase()} saiu do Leito ${bed.short}`);
+      saveState();
+      render();
+      closePatientModal();
+      showToast('Leito liberado');
+    });
+
+    // Quick device tokens
+    document.getElementById('quickDevicesBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-btn');
+      if (!btn) return;
+      const token = btn.dataset.token;
+      const input = document.getElementById('fieldDevices');
+      const current = input.value.trim();
+      input.value = current ? `${current} ${token}` : token;
+      input.focus();
+    });
+
+    document.getElementById('btnClearDevices').addEventListener('click', () => {
+      const input = document.getElementById('fieldDevices');
+      input.value = '';
+      input.focus();
+    });
+
+    document.getElementById('closePatientModal').addEventListener('click', closePatientModal);
+    document.getElementById('btnCancelPatient').addEventListener('click', closePatientModal);
+
+    // Swap Modal Logic
+    function openSwapModal() {
+      const originSel = document.getElementById('swapOrigin');
+      const targetSel = document.getElementById('swapTarget');
+      originSel.innerHTML = '';
+      targetSel.innerHTML = '';
+
+      ALL_BEDS.forEach(bed => {
+        const p = state.patients[bed.id];
+        const label = p ? `${bed.short} — ${p.name.toUpperCase()}` : `${bed.short} — (Vago)`;
+        const opt1 = document.createElement('option');
+        opt1.value = bed.id;
+        opt1.textContent = label;
+        originSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = bed.id;
+        opt2.textContent = label;
+        targetSel.appendChild(opt2);
+      });
+
+      document.getElementById('swapModalBackdrop').classList.add('open');
+    }
+
+    function closeSwapModal() {
+      document.getElementById('swapModalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('btnSwapModal').addEventListener('click', openSwapModal);
+    document.getElementById('closeSwapModal').addEventListener('click', closeSwapModal);
+    document.getElementById('btnCancelSwap').addEventListener('click', closeSwapModal);
+
+    document.getElementById('btnConfirmSwap').addEventListener('click', () => {
+      const fromId = document.getElementById('swapOrigin').value;
+      const toId = document.getElementById('swapTarget').value;
+      if (fromId === toId) {
+        showToast('Selecione leitos diferentes');
+        return;
+      }
+
+      const pFrom = state.patients[fromId];
+      const pTo = state.patients[toId];
+      if (!pFrom && !pTo) {
+        showToast('Ambos os leitos estão vagos');
+        return;
+      }
+
+      if (pFrom) state.patients[toId] = pFrom;
+      else delete state.patients[toId];
+
+      if (pTo) state.patients[fromId] = pTo;
+      else delete state.patients[fromId];
+
+      const bedFrom = ALL_BEDS.find(b => b.id === fromId).short;
+      const bedTo = ALL_BEDS.find(b => b.id === toId).short;
+
+      if (pFrom && pTo) {
+        addHistory('Permuta de Leito', `${pFrom.name.toUpperCase()} (${bedFrom} -> ${bedTo}) e ${pTo.name.toUpperCase()} (${bedTo} -> ${bedFrom})`);
+      } else if (pFrom) {
+        addHistory('Transferência Interna', `${pFrom.name.toUpperCase()}: ${bedFrom} -> ${bedTo}`);
+      } else {
+        addHistory('Transferência Interna', `${pTo.name.toUpperCase()}: ${bedTo} -> ${bedFrom}`);
+      }
+
+      saveState();
+      render();
+      closeSwapModal();
+      showToast('Leitos atualizados');
+    });
+
+    // History Modal
+    function openHistoryModal() {
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+      if (!state.history.length) {
+        list.innerHTML = '<div style="color:var(--text-muted); font-size:0.86rem; text-align:center; padding:20px 0;">Nenhuma movimentação registrada.</div>';
+      } else {
+        state.history.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'history-entry';
+          div.innerHTML = `
+            <div class="history-meta">${escapeHtml(item.timestamp)} &middot; <strong>${escapeHtml(item.action)}</strong></div>
+            <div>${escapeHtml(item.details)}</div>
+          `;
+          list.appendChild(div);
+        });
+      }
+      document.getElementById('historyModalBackdrop').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('btnHistoryModal').addEventListener('click', openHistoryModal);
+    document.getElementById('closeHistoryModal').addEventListener('click', closeHistoryModal);
+    document.getElementById('btnCloseHistoryFooter').addEventListener('click', closeHistoryModal);
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      if (!confirm('Limpar todo o histórico de movimentações?')) return;
+      state.history = [];
+      saveState();
+      openHistoryModal();
+      showToast('Histórico limpo');
+    });
+
+    // Backup Modal
+    function openBackupModal() {
+      document.getElementById('backupModalBackdrop').classList.add('open');
+    }
+    function closeBackupModal() {
+      document.getElementById('backupModalBackdrop').classList.remove('open');
+    }
+
+    document.getElementById('btnBackupModal').addEventListener('click', openBackupModal);
+    document.getElementById('closeBackupModal').addEventListener('click', closeBackupModal);
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `plantao-obs-adulto-${state.shift.date || 'backup'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado');
+    });
+
+    document.getElementById('btnImportJsonTrigger').addEventListener('click', () => {
+      document.getElementById('importJsonInput').click();
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported || typeof imported !== 'object') throw new Error('Formato inválido');
+          state = {
+            ...state,
+            ...imported,
+            patients: imported.patients || {},
+            history: Array.isArray(imported.history) ? imported.history : []
+          };
+          saveState();
+          render();
+          closeBackupModal();
+          showToast('Backup restaurado');
+        } catch (err) {
+          alert('Não foi possível importar o arquivo JSON selecionado.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnClearAllBeds').addEventListener('click', () => {
+      if (!confirm('Deseja realmente remover todos os pacientes dos leitos?')) return;
+      state.patients = {};
+      addHistory('Limpeza Geral', 'Todos os leitos foram zerados');
+      saveState();
+      render();
+      closeBackupModal();
+      showToast('Todos os leitos zerados');
+    });
+
+    // Shift metadata listeners
+    document.getElementById('shiftNurse').addEventListener('input', (e) => {
+      state.shift.nurse = e.target.value;
+      saveState();
+    });
+    document.getElementById('shiftPeriod').addEventListener('change', (e) => {
+      state.shift.period = e.target.value;
+      saveState();
+    });
+    document.getElementById('shiftDate').addEventListener('change', (e) => {
+      state.shift.date = e.target.value;
+      saveState();
+    });
+
+    // Search & Filters
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById('filterPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      state.filter = pill.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+      render();
+    });
+
+    // View toggles
+    document.getElementById('btnViewMap').addEventListener('click', () => {
+      state.view = 'map';
+      saveState();
+      render();
+    });
+    document.getElementById('btnViewList').addEventListener('click', () => {
+      state.view = 'list';
+      saveState();
+      render();
+    });
+
+    // Theme & Print
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      saveState();
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Close modals on backdrop click or Escape
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+      }
+    });
+
+    // Init
+    loadState();
+    render();
+  </script>
+</body>
+</html>
